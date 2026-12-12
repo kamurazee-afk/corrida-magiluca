@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Corrida Mágiluca</title>
+<meta name="claude:search" content="Corrida Mágiluca é um jogo de tabuleiro de corrida caótica para 2 a 8 jogadores, jogável no mesmo aparelho ou em sala online. Cada jogador recruta 4 atletas mágicos com poderes malucos e corre 4 corridas numa trilha em serpentina, rolando um dado. Visual de parque noturno com criaturas coloridas, cartas de atletas e placar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b1236;--bg2:#3a1a48;--ink:#fff3dc;--dim:#d9c3e6;--cell:#fdf0d5;--cellink:#2b1236;--coral:#ff6b4a;--teal:#2ec4b6;--gold:#ffd23f;--line:#5a2f6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:12px}
+h3{font-size:20px}
+button,input,select{font:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:var(--coral);color:#2b1236;font-weight:800;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button.teal{background:var(--teal)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:#1f0c28;color:var(--ink);width:100%}
+.band{padding-inline:max(4vw,16px);padding-block:clamp(18px,3vw,36px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--bg2)}
+header.top h1{font-size:30px;margin-right:auto;color:var(--gold)}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+nav.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p{color:var(--dim);max-width:60ch;font-size:17px}
+.panel{background:var(--bg2);border-radius:18px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:980px){.game{grid-template-columns:minmax(0,1fr)}}
+.boardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.boardhead .tag{color:var(--dim)}
+.board{display:grid;gap:6px;background:#1f0c28;border-radius:20px;padding:10px}
+.cell{background:var(--cell);color:var(--cellink);border-radius:12px;min-height:84px;padding:4px 5px;position:relative;display:flex;flex-direction:column}
+.board.doida .cell{background:#ffe0d1}
+.cell .num{font-family:"Lilita One";font-size:15px;opacity:.55}
+.cell.start{background:var(--teal)}
+.cell.fin{background:repeating-conic-gradient(#2b1236 0 25%,#fff3dc 0 50%) 0 0/16px 16px;color:var(--ink)}
+.cell.fin .num{background:var(--bg);border-radius:6px;padding:0 6px;opacity:1;align-self:flex-start}
+.cell .esp{position:absolute;right:4px;top:3px;width:26px;height:26px}
+.toks{display:flex;flex-wrap:wrap;gap:1px;margin-top:auto}
+.tok{width:32px;height:32px;display:block;transition:transform .3s}
+.tok.fallen{transform:rotate(90deg);filter:saturate(.3)}
+.die{width:64px;height:64px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:44px "Lilita One"}
+.dice{display:flex;gap:8px}
+.act{background:var(--coral);color:#2b1236;border-radius:18px;padding:16px;margin-bottom:14px}
+.act.wait{background:var(--bg2);color:var(--ink)}
+.act h3{margin-bottom:8px}
+.act .row button{background:#2b1236;color:var(--ink)}
+.act.wait .row button{background:var(--coral);color:#2b1236}
+.score{display:grid;gap:6px;margin-bottom:14px}
+.pl{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px 10px}
+.pl .dot{width:14px;height:14px;border-radius:50%}
+.pl .pts{font:22px "Lilita One";color:var(--gold)}
+.pl small{display:block;color:var(--dim);font-size:13px}
+.pl.turn{box-shadow:inset 0 0 0 2px var(--gold)}
+.log{background:#1f0c28;border-radius:14px;padding:10px 12px;max-height:340px;overflow:auto;font-size:14px}
+.log p{margin:0 0 4px}
+.log .big{color:var(--gold);font-weight:800}
+.log .roll{color:var(--teal);font-weight:700}
+.log .fall{color:var(--coral)}
+.log .dim{color:var(--dim)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{background:var(--cell);color:var(--cellink);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:left;font-weight:400;min-height:0}
+button.card{cursor:pointer}
+button.card:hover{transform:translateY(-2px)}
+.card .art{background:#2b1236;border-radius:12px;display:grid;place-items:center;padding:6px;margin-bottom:4px}
+.card b{font:20px "Lilita One";font-weight:400}
+.card i{font-size:13px;opacity:.75}
+.card span{font-size:14px;line-height:1.35}
+.card.used{opacity:.4}
+.card.sel{box-shadow:0 0 0 4px var(--gold)}
+.rules{columns:2 340px;column-gap:36px;font-size:16px}
+.rules section{break-inside:avoid;margin-bottom:18px}
+.rules h3{color:var(--gold);margin-bottom:6px}
+.rules ul{padding-left:20px;margin:6px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:8px}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend svg{width:22px;height:22px}
+.note{color:var(--dim);font-size:14px}
+.err{color:var(--coral);font-weight:700}
+.code{font:40px "Lilita One";letter-spacing:4px;color:var(--gold)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Corrida Mágiluca</h1>
+  <nav class="tabs" aria-label="Seções">
+    <button id="t-jogo" aria-current="true">Jogo</button>
+    <button id="t-regras">Regras</button>
+    <button id="t-atletas">Atletas</button>
+  </nav>
+</header>
+
+<main>
+  <section id="v-inicio" class="band"><div class="wrap hero">
+    <div>
+      <h2 style="font-size:clamp(30px,5vw,46px)">Role o dado, solte os poderes, sobreviva ao caos.</h2>
+      <p>Uma corrida de 2 a 8 jogadores. Cada um recruta uma equipe de 4 atletas mágicos e corre 4 corridas, uma com cada atleta. Quem somar mais pontos no fim vence.</p>
+      <div class="panel" style="margin-top:16px">
+        <h3>Jogar neste aparelho</h3>
+        <p class="note" style="margin:4px 0 0">Bom para jogar juntos na mesma tela, ou compartilhando a tela numa chamada.</p>
+        <div class="names" id="names"></div>
+        <div class="row">
+          <button id="addp" class="alt">+ Jogador</button>
+          <button id="startLocal">Começar partida</button>
+          <button id="resume" class="alt hidden">Continuar partida salva</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Sala online</h3>
+        <p class="note" id="onlinenote" style="margin:4px 0 8px">Cada amigo joga do próprio aparelho. Todos precisam de acesso de Colaborador a esta página.</p>
+        <div class="row">
+          <input id="myname" placeholder="Seu nome" maxlength="16" style="max-width:200px" aria-label="Seu nome">
+          <button id="mkroom" class="teal">Criar sala</button>
+          <input id="roomcode" placeholder="Código" maxlength="4" style="max-width:110px;text-transform:uppercase" aria-label="Código da sala">
+          <button id="joinroom" class="alt">Entrar</button>
+          <button id="resumehost" class="alt hidden">Reabrir minha sala</button>
+        </div>
+        <p id="onlinemsg" class="note"></p>
+      </div>
+    </div>
+    <div id="heroboard"></div>
+  </div></section>
+
+  <section id="v-lobby" class="band hidden"><div class="wrap panel">
+    <h2>Sala <span id="lobbycode" class="code"></span></h2>
+    <p class="note">Passe o código para os amigos. Eles abrem esta mesma página, digitam o nome e o código e clicam em Entrar.</p>
+    <div id="lobbylink" class="row hidden" style="margin-bottom:12px"><code id="lobbyurl"></code><button id="copylink" class="alt">Copiar link</button></div>
+    <div id="lobbyseats" class="score"></div>
+    <div class="row"><button id="lobbystart" class="hidden">Começar com estes jogadores</button><span id="lobbywait" class="note"></span><button id="leave1" class="alt">Sair da sala</button></div>
+  </div></section>
+
+  <section id="v-jogo" class="band hidden"><div class="wrap game">
+    <div>
+      <div class="boardhead"><h2 id="bh"></h2><span class="tag" id="bt"></span></div>
+      <div id="stage"></div>
+    </div>
+    <aside>
+      <div id="actbox"></div>
+      <div id="score" class="score"></div>
+      <h3 style="margin-bottom:6px">Narração</h3>
+      <div id="log" class="log" aria-live="polite"></div>
+      <div class="row" style="margin-top:12px"><button id="quit" class="alt">Sair da partida</button></div>
+    </aside>
+  </div></section>
+
+  <section id="v-regras" class="band hidden"><div class="wrap">
+    <h2>Regras da Corrida Mágiluca</h2>
+    <div class="rules">
+      <section><h3>Objetivo</h3><p>Disputar 4 corridas. Em cada uma, o 1º e o 2º a cruzar a chegada ganham pontos. Casas de estrela e alguns poderes dão pontos extras. Quem tiver mais pontos no fim da 4ª corrida vence. Empate: comemorem juntos.</p></section>
+      <section><h3>Recrutamento</h3><ul>
+        <li>Sorteie quem escolhe primeiro.</li>
+        <li>Revele o dobro de cartas do número de jogadores (8 jogadores: 16 cartas).</li>
+        <li>Em ordem, cada um pega 1 atleta; ao chegar no último, a ordem volta (o último pega de novo). Assim cada um fica com 2.</li>
+        <li>Revele novas cartas e repita, começando pelo jogador seguinte ao primeiro da rodada anterior. Todos terminam com 4 atletas.</li>
+        <li>Há 36 atletas: com 8 jogadores, 32 são recrutados.</li>
+      </ul></section>
+      <section><h3>Antes de cada corrida</h3><p>Todos escolhem em segredo um atleta da própria equipe que ainda não correu e revelam juntos. Cada atleta corre uma única vez no jogo, e as últimas corridas valem mais.</p></section>
+      <section><h3>Seu turno</h3><ul>
+        <li>Role 1 dado e avance essa quantidade: é a <b>ação principal</b>.</li>
+        <li>Os turnos seguem em ordem. Na 1ª corrida começa quem foi sorteado; depois, quem ficou em último na corrida anterior.</li>
+        <li>A corrida acaba na hora em que o 2º atleta cruza a chegada (casa 31).</li>
+      </ul></section>
+      <section><h3>Poderes</h3><ul>
+        <li>Todo atleta tem um poder. Se o texto diz <b>posso</b>, é opcional; senão, é obrigatório.</li>
+        <li>Poderes podem se ativar no turno dos outros. O jogo resolve um de cada vez, em ordem: primeiro quem está agindo, depois os demais na ordem dos turnos.</li>
+        <li>Se poderes entrarem em loop infinito, o loop roda uma vez e para.</li>
+      </ul></section>
+      <section><h3>Termos</h3><ul>
+        <li><b>Ultrapassar:</b> começar um movimento atrás de alguém e terminar à frente dele.</li>
+        <li><b>Parar num espaço:</b> terminar um movimento ou troca de lugar ali. Poderes de parar não valem no Início.</li>
+        <li><b>Cair:</b> o atleta deita e perde a próxima ação principal. Poderes dele continuam funcionando.</li>
+        <li><b>Trocar de lugar:</b> não é movimento, então não ultrapassa ninguém.</li>
+        <li><b>Mover -N:</b> voltar N espaços (nunca antes do Início).</li>
+        <li><b>Último / líder:</b> o atleta mais perto do Início / da chegada, entre os que ainda correm.</li>
+      </ul></section>
+      <section><h3>As trilhas</h3><p>As corridas alternam: Calma, Doida, Calma, Doida. A Trilha Calma não tem casas especiais. A Trilha Doida tem:</p>
+        <div class="legend" id="legend"></div>
+        <p>Seta conta como um movimento novo. Pedra faz cair. Estrela dá 1 ponto.</p></section>
+      <section><h3>Pontuação</h3><p>Corrida 1: 4 e 2 pontos. Corrida 2: 5 e 2. Corrida 3: 6 e 3. Corrida 4: 7 e 3. Mais 1 ponto por estrela ou poder que dê pontos.</p></section>
+      <section><h3>Com 2 a 8 jogadores</h3><p>As regras são as mesmas para qualquer número de jogadores. Com 7 ou 8 a pista fica lotada e os poderes que dependem de dividir espaço brilham. Com 2 jogadores, cada corrida é um duelo direto.</p></section>
+    </div>
+  </div></section>
+
+  <section id="v-atletas" class="band hidden"><div class="wrap">
+    <h2>Os 36 atletas</h2>
+    <p class="note" style="margin-top:-6px">Todos originais desta versão. Com 8 jogadores, cada um recruta 4 e sobram 4.</p>
+    <div class="cards" id="gallery"></div>
+  </div></section>
+</main>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
