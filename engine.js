@@ -6,13 +6,17 @@
   const FIN = 31;               // casas 0..30, a chegada é a 31
   const PTS = [[4, 2], [5, 2], [6, 3], [7, 3]]; // ouro/prata por corrida
   const TRILHAS = ['calma', 'doida', 'calma', 'doida'];
-  const ESPECIAIS = {          // trilha doida
-    4: { k: 'estrela' }, 7: { k: 'seta', n: 3 }, 10: { k: 'pedra' },
-    13: { k: 'estrela' }, 16: { k: 'seta', n: -4 }, 19: { k: 'pedra' },
-    22: { k: 'seta', n: 2 }, 25: { k: 'estrela' }, 27: { k: 'pedra' }
+  const ESPECIAIS = {
+    doida: {
+      3: { k: 'estrela' }, 5: { k: 'lama' }, 7: { k: 'seta', n: 3 }, 9: { k: 'bau' }, 10: { k: 'pedra' },
+      12: { k: 'portal', to: 20 }, 13: { k: 'estrela' }, 16: { k: 'seta', n: -4 }, 18: { k: 'lama' }, 19: { k: 'pedra' },
+      20: { k: 'saida' }, 22: { k: 'seta', n: 2 }, 24: { k: 'bau' }, 25: { k: 'estrela' }, 27: { k: 'pedra' }, 29: { k: 'lama' }
+    },
+    calma: { 6: { k: 'estrela' }, 11: { k: 'lama' }, 15: { k: 'bau' }, 21: { k: 'estrela' }, 26: { k: 'seta', n: 2 } }
   };
+  const NOMES_ESP = { estrela: 'Estrela', lama: 'Lama', seta: 'Seta', bau: 'Baú surpresa', pedra: 'Pedra', portal: 'Portal', saida: 'Saída do portal' };
 
-  // 36 atletas originais. Os poderes são resolvidos no motor pelo id.
+  // 37 atletas originais. Os poderes são resolvidos no motor pelo id.
   const ATLETAS = [
     ['cometinha', 'Cometinha', 'Uma faísca que fugiu do céu.', 'Quando eu rolar 6, posso mover 12 no lugar. Se fizer, eu caio no fim do movimento.'],
     ['tartaruga', 'Tartaruga Turbo', 'Lenta por fora, nitro por dentro.', 'Quando eu rolar 1 ou 2, movo 5 no lugar.'],
@@ -44,11 +48,12 @@
     ['cientista', 'Cientista Maluca', 'Vira o dado de cabeça para baixo. Literalmente.', 'Depois de rolar, posso trocar meu dado pelo lado oposto (7 menos o valor).'],
     ['ladrao', 'Ladrão de Sombras', 'Rouba o lugar de quem passa por ele.', 'Uma vez por corrida, quando um atleta me ultrapassa, posso trocar de lugar com ele.'],
     ['tamandua', 'Tamanduá Sabido', 'Sente o cheiro da chegada de longe.', 'Se eu estiver a 6 espaços ou menos da chegada, ganho +2 na ação principal.'],
-    ['abelha', 'Abelha Operária', 'Trabalha em toda casa que encontra.', 'Quando eu paro num espaço especial (estrela, seta ou pedra), ganho 1 ponto.'],
+    ['abelha', 'Abelha Operária', 'Trabalha em toda casa que encontra.', 'Quando eu paro num espaço especial (estrela, seta, pedra, lama, portal ou baú), ganho 1 ponto.'],
     ['camaleao', 'Camaleão', 'Imita qualquer um, até o dado.', 'Antes da minha ação principal, posso usar o último valor rolado na corrida +1 em vez de rolar.'],
     ['trovao', 'Trovão', 'Quando tira 3, o céu desaba.', 'Quando eu rolar 3, todos os outros atletas a até 2 espaços de mim caem.'],
     ['caracol', 'Caracol Paciente', 'Junta conchas para um dia de glória.', 'Quando eu rolar 1, 2 ou 3, ganho uma concha. Antes da ação principal, posso gastar todas: +2 por concha.'],
     ['pipoqueiro', 'Pipoqueiro', 'Quando esquenta, estoura.', 'Quando eu rolar 3, depois de mover eu rolo de novo e movo esse valor também.'],
+    ['hipopotamo', 'Hipopótamo Pançudo', 'Tão grande que não cabe mais ninguém.', 'Ninguém pode ficar no meu espaço (fora o Início). Quem pararia nele fica no espaço logo atrás de mim.'],
     ['capivara', 'Capivara Zen', 'Nada a tira do sério. Nem do lugar.', 'Poderes de outros atletas não podem me mover para trás.']
   ].map(([id, nome, lema, poder], i) => ({ id, nome, lema, poder, i }));
   const BY = Object.fromEntries(ATLETAS.map(a => [a.id, a]));
@@ -60,7 +65,7 @@
     const n = nomes.length;
     const G = {
       v: 1, phase: 'draft', race: 0, n,
-      ps: nomes.map((nome, s) => ({ nome, s, hand: [], used: [], gold: 0, bronze: 0, hist: [] })),
+      ps: nomes.map((nome, s) => ({ nome, s, hand: [], used: [], gold: 0, bronze: 0, itens: [] })),
       deck: shuffle(ATLETAS.map(a => a.id)),
       log: [], q: [], pending: null, rs: [], places: [], t: null, picks: {}, lastRoll: null,
       starter: Math.floor(Math.random() * n), seq: 0
@@ -79,6 +84,22 @@
     G.draft.shown = G.deck.splice(0, 2 * n);
   }
 
+  function ev(G, e) { G.evn = (G.evn || 0) + 1; e.id = G.evn; (G.ev = G.ev || []).push(e); if (G.ev.length > 150) G.ev.splice(0, G.ev.length - 150); }
+  function nota(G, r, ic, txt) { ev(G, { k: 'note', seat: G.rs[r].o, r, ic, txt }); }
+  function item(G, seat, k, pts, txt) { (G.ps[seat].itens = G.ps[seat].itens || []).push({ k, pts, race: G.race, txt }); }
+  // Hipopótamo: ninguém fica no espaço dele (fora o Início)
+  function hipo(G) {
+    G.rs.forEach((h, hi) => {
+      if (h.id !== 'hipopotamo' || h.done || h.pos === 0) return;
+      G.rs.forEach((x, i) => {
+        if (i !== hi && !x.done && x.pos === h.pos) {
+          const from = x.pos; x.pos = Math.max(0, h.pos - 1);
+          ev(G, { k: 'tele', r: i, from, to: x.pos });
+          log(G, `${BY[x.id].nome} não cabe com o Hipopótamo e fica atrás dele.`);
+        }
+      });
+    });
+  }
   function log(G, m, cls) { G.log.push({ m, c: cls || '' }); if (G.log.length > 80) G.log.splice(0, G.log.length - 80); }
   const nomeR = (G, r) => `${BY[G.rs[r].id].nome} (${G.ps[G.rs[r].o].nome})`;
   const onTrack = G => G.rs.map((x, i) => i).filter(i => !G.rs[i].done);
@@ -153,6 +174,7 @@
         opts: G.rs.map((x, j) => ({ label: BY[x.id].nome + ' (' + G.ps[x.o].nome + ')', fx: [{ t: 'pred', r: i, p: j }] })).concat([{ label: 'Não prever', fx: [] }])
       });
     });
+    ev(G, { k: 'start', race: G.race, pos: G.rs.map(r => r.pos), fallen: G.rs.map(r => r.fallen) });
     fx.push({ t: 'turnStart', r: 0 });
     G.q = fx; rodar(G);
   }
@@ -161,11 +183,13 @@
     G.q = []; G.pending = null; G.waitRoll = false;
     const [g, s] = PTS[G.race];
     const p1 = G.places[0], p2 = G.places[1];
+    if (p1 != null) { item(G, G.rs[p1].o, 'ouro', g, BY[G.rs[p1].id].nome); nota(G, p1, 'ouro', `${BY[G.rs[p1].id].nome} venceu a corrida! +${g}`); }
+    if (p2 != null) { item(G, G.rs[p2].o, 'prata', s, BY[G.rs[p2].id].nome); nota(G, p2, 'prata', `${BY[G.rs[p2].id].nome} chegou em 2º! +${s}`); }
     if (p1 != null) { G.ps[G.rs[p1].o].gold += g; log(G, `🥇 ${nomeR(G, p1)} vence e leva ${g} pontos!`, 'big'); }
     if (p2 != null) { G.ps[G.rs[p2].o].gold += s; log(G, `🥈 ${nomeR(G, p2)} chega em 2º e leva ${s} pontos.`, 'big'); }
     G.rs.forEach((r, i) => {
       if (r.id === 'coruja' && r.st.pred != null) {
-        if (r.st.pred === p1) { G.ps[r.o].bronze += 2; log(G, `${nomeR(G, i)} acertou a previsão: +2 pontos.`); }
+        if (r.st.pred === p1) { G.ps[r.o].bronze += 2; item(G, r.o, 'coruja', 2, 'previsão certa'); nota(G, i, 'coruja', 'A Coruja acertou a previsão! +2'); log(G, `${nomeR(G, i)} acertou a previsão: +2 pontos.`); }
         else log(G, `${nomeR(G, i)} errou a previsão.`);
       }
     });
@@ -183,7 +207,7 @@
   }
 
   function cruzou(G, r) {
-    const m = G.rs[r]; m.done = true; m.pos = FIN; G.places.push(r);
+    const m = G.rs[r]; m.done = true; m.pos = FIN; G.places.push(r); ev(G, { k: 'fin', r, place: G.places.length });
     log(G, `${nomeR(G, r)} cruzou a chegada em ${G.places.length}º!`, 'big');
     const need = Math.min(2, G.rs.length);
     if (G.places.length >= need || onTrack(G).length === 0) { terminarCorrida(G); return true; }
@@ -217,12 +241,19 @@
       case 'pred': m.st.pred = e.p; log(G, `${BY[m.id].nome} fez sua previsão em segredo.`); return;
       case 'shell': m.st.shells = (m.st.shells || 0) + 1; log(G, `${nomeR(G, e.r)} guardou uma concha (${m.st.shells}).`); return;
       case 'spend': G.t.shellBonus = 2 * (m.st.shells || 0); m.st.shells = 0; return;
-      case 'bronze': G.ps[m.o].bronze += e.k || 1; log(G, `${nomeR(G, e.r)} ganhou ${e.k || 1} ponto${(e.k || 1) > 1 ? 's' : ''}. ${e.why || ''}`); return;
+      case 'bronze': G.ps[m.o].bronze += e.k || 1; item(G, m.o, e.item || 'poder', e.k || 1, e.why || ''); nota(G, e.r, e.item || 'poder', `${BY[m.id].nome} ganhou ${e.k || 1} ponto${(e.k || 1) > 1 ? 's' : ''}!`); log(G, `${nomeR(G, e.r)} ganhou ${e.k || 1} ponto${(e.k || 1) > 1 ? 's' : ''}. ${e.why || ''}`); return;
       case 'roll': return roll(G, e);
       case 'rolled': return rolled(G, e);
       case 'main': return mainMove(G, e);
       case 'move': return move(G, e);
       case 'swap': return swap(G, e);
+      case 'tele': {
+        if (m.done) return; const from = m.pos; let to = e.to;
+        const H = G.rs.find((x, i) => i !== e.r && x.id === 'hipopotamo' && !x.done && x.pos === to && to !== 0); if (H) to = Math.max(0, to - 1);
+        m.pos = to; ev(G, { k: 'tele', r: e.r, from, to }); log(G, `${nomeR(G, e.r)} aparece na casa ${to}.`);
+        if (m.id === 'hipopotamo') hipo(G);
+        front(G, [{ t: 'stop', r: e.r, at: to }]); return;
+      }
       case 'stop': return stop(G, e);
       case 'fall': return fall(G, e);
       case 'after': return after(G, e);
@@ -233,9 +264,10 @@
   function turnStart(G, r) {
     const m = G.rs[r];
     G.t = { r, salt: 0 };
+    ev(G, { k: 'turn', r });
     if (m.done) { G.q.push({ t: 'endTurn' }); return; }
     if (m.fallen) {
-      m.fallen = false; log(G, `${nomeR(G, r)} se levanta e perde a ação principal.`);
+      m.fallen = false; ev(G, { k: 'up', r }); log(G, `${nomeR(G, r)} se levanta e perde a ação principal.`);
       G.q.push({ t: 'endTurn' }); return;
     }
     const tr = onTrack(G);
@@ -296,12 +328,12 @@
     if (m.id === 'coelho') {
       const a = d6(), b = d6();
       log(G, `${nomeR(G, r)} rolou ${a} e ${b}.`, 'roll');
-      G.die = [a, b];
+      G.die = [a, b]; ev(G, { k: 'roll', r, v: [a, b] });
       if (a === b) { front(G, [{ t: 'rolled', r, v: a, st: 0 }]); return; }
       front(G, [{ t: 'ask', seat: m.o, text: 'Coelho Apressado: qual dado usar?', opts: [a, b].map(v => ({ label: 'Usar ' + v, fx: [{ t: 'rolled', r, v, st: 0 }] })) }]);
       return;
     }
-    const v = d6(); G.die = [v];
+    const v = d6(); G.die = [v]; ev(G, { k: 'roll', r, v: [v] });
     log(G, `${nomeR(G, r)} rolou ${v}.`, 'roll');
     front(G, [{ t: 'rolled', r, v, st: 0 }]);
   }
@@ -343,6 +375,7 @@
       if (x.id === 'faisca' && x.pos === m.pos) { n += 1; notas.push('+1 Faísca'); }
       if (x.id === 'lesma' && i !== r && x.pos === m.pos && m.pos !== 0) { n -= 2; notas.push('-2 Lesma'); }
     });
+    if (m.st.lama) { n -= 1; m.st.lama = false; notas.push('-1 lama'); }
     if (m.st.grud) { n -= 2; m.st.grud = false; notas.push('-2 abraço do Polvo'); }
     if (m.id === 'balao' && G.t.alonelast) { n += 3; notas.push('+3 Balão'); }
     if (m.id === 'tamandua' && FIN - m.pos <= 6) { n += 2; notas.push('+2 Tamanduá'); }
@@ -358,15 +391,19 @@
     if (e.n < 0 && m.id === 'capivara' && e.src != null && e.src !== 'trilha' && e.src !== r) { log(G, 'Capivara Zen nem se mexe.'); return; }
     const start = m.pos;
     let end = Math.max(0, start + e.n);
+    const H = G.rs.find((x, i) => i !== r && x.id === 'hipopotamo' && !x.done && x.pos !== 0);
+    if (H && end === H.pos && end < FIN) { end = Math.max(0, end - 1); log(G, `${BY[m.id].nome} não cabe com o Hipopótamo!`); }
     if (end === start) return;
     const outros = onTrack(G).filter(i => i !== r);
     const passed = e.n > 0 ? outros.filter(i => G.rs[i].pos > start && (end >= FIN || G.rs[i].pos < end)) : [];
+    ev(G, { k: 'move', r, from: start, to: Math.min(end, FIN) });
     if (end >= FIN) {
       log(G, `${nomeR(G, r)} move ${e.n}.`);
       if (cruzou(G, r)) return;
     } else {
       m.pos = end;
       log(G, `${nomeR(G, r)} ${e.n > 0 ? 'avança' : 'volta'} ${Math.abs(e.n)} (casa ${end}).`);
+      if (m.id === 'hipopotamo') hipo(G);
     }
     const fx = [];
     if (passed.length) {
@@ -387,6 +424,8 @@
     const a = G.rs[e.a], b = G.rs[e.b];
     if (a.done || b.done) return;
     [a.pos, b.pos] = [b.pos, a.pos];
+    ev(G, { k: 'swap', a: e.a, b: e.b, pa: a.pos, pb: b.pos });
+    hipo(G);
     log(G, `${nomeR(G, e.a)} e ${nomeR(G, e.b)} trocam de lugar!`);
     front(G, [{ t: 'stop', r: e.a, at: a.pos }, { t: 'stop', r: e.b, at: b.pos }]);
   }
@@ -396,12 +435,21 @@
     if (m.done || m.pos !== e.at) return;
     const at = m.pos, fx = [];
     const outros = onTrack(G).filter(i => i !== r && G.rs[i].pos === at);
-    const esp = G.trilha === 'doida' ? ESPECIAIS[at] : null;
-    if (esp) {
-      if (m.id === 'abelha') fx.push({ t: 'bronze', r, why: '(Abelha numa casa especial)' });
-      if (esp.k === 'estrela') fx.push({ t: 'bronze', r, why: '(casa estrela)' });
-      if (esp.k === 'pedra') fx.push({ t: 'log', m: 'Pedra no caminho!' }, { t: 'fall', r });
-      if (esp.k === 'seta') fx.push({ t: 'log', m: `Seta: ${esp.n > 0 ? '+' : ''}${esp.n}!` }, { t: 'move', r, n: esp.n, src: 'trilha' });
+    const esp = (ESPECIAIS[G.trilha] || {})[at];
+    if (esp && esp.k !== 'saida') {
+      const nm = BY[m.id].nome;
+      if (m.id === 'abelha') fx.push({ t: 'bronze', r, why: '(Abelha numa casa especial)', item: 'poder' });
+      if (esp.k === 'estrela') fx.push({ t: 'bronze', r, why: '(casa estrela)', item: 'estrela' });
+      if (esp.k === 'pedra') { nota(G, r, 'pedra', `${nm} tropeçou numa pedra!`); fx.push({ t: 'log', m: 'Pedra no caminho!' }, { t: 'fall', r }); }
+      if (esp.k === 'seta') { nota(G, r, 'seta', `${nm} caiu na seta: ${esp.n > 0 ? 'avança ' + esp.n : 'volta ' + -esp.n}!`); fx.push({ t: 'log', m: `Seta: ${esp.n > 0 ? '+' : ''}${esp.n}!` }, { t: 'move', r, n: esp.n, src: 'trilha' }); }
+      if (esp.k === 'lama') { m.st.lama = true; nota(G, r, 'lama', `${nm} atolou na lama: -1 na próxima ação.`); log(G, `${nm} atolou na lama.`); }
+      if (esp.k === 'portal') { nota(G, r, 'portal', `${nm} entrou no portal e saiu na casa ${esp.to}!`); fx.push({ t: 'log', m: 'Portal mágico!' }, { t: 'tele', r, to: esp.to }); }
+      if (esp.k === 'bau') {
+        const v = d6();
+        if (v <= 2) { nota(G, r, 'bau', `Baú surpresa de ${nm}: tirou ${v}, era uma armadilha!`); fx.push({ t: 'log', m: `Baú surpresa: ${v}, armadilha!` }, { t: 'fall', r }); }
+        else if (v <= 4) { nota(G, r, 'bau', `Baú surpresa de ${nm}: tirou ${v}, estava vazio.`); log(G, `Baú surpresa: ${v}, vazio.`); }
+        else fx.push({ t: 'log', m: `Baú surpresa: ${v}, tesouro!` }, { t: 'bronze', r, why: '(baú surpresa)', item: 'bau' });
+      }
     }
     if (at !== 0 && outros.length) {
       if (m.id === 'bruxa') { fx.push({ t: 'log', m: 'Bruxa do Brejo lança um tropeço!' }); outros.forEach(i => fx.push({ t: 'fall', r: i })); }
@@ -410,7 +458,7 @@
       outros.forEach(i => { if (G.rs[i].id === 'polvo' && m.id !== 'polvo') { m.st.grud = true; fx.push({ t: 'log', m: `Polvo abraça ${BY[m.id].nome}: -2 na próxima ação.` }); } });
     }
     // pedra e seta por último: poderes primeiro
-    const trilhaFx = fx.filter(f => f.t === 'move' && f.src === 'trilha' || f.t === 'fall' && f.r === r);
+    const trilhaFx = fx.filter(f => f.t === 'move' && f.src === 'trilha' || f.t === 'tele' || f.t === 'fall' && f.r === r);
     front(G, fx.filter(f => !trilhaFx.includes(f)).concat(trilhaFx));
   }
 
@@ -419,7 +467,7 @@
     if (m.done) return;
     if (m.id === 'pinguim') { log(G, 'Pinguim Escorregadio desliza em vez de cair!'); front(G, [{ t: 'move', r, n: 2, src: r }]); return; }
     if (m.fallen) return;
-    m.fallen = true;
+    m.fallen = true; ev(G, { k: 'fall', r }); nota(G, r, 'queda', `${BY[m.id].nome} caiu e perde a próxima ação.`);
     log(G, `${nomeR(G, r)} caiu!`, 'fall');
     const fx = [];
     onTrack(G).forEach(i => { if (i !== r && G.rs[i].id === 'pirilampo') fx.push({ t: 'log', m: 'Pirilampo brilha de alegria.' }, { t: 'move', r: i, n: 2, src: i }); });
@@ -430,12 +478,12 @@
     const r = e.r, m = G.rs[r], fx = [];
     if (m.done) return;
     if (G.t.salt) fx.push({ t: 'log', m: `Saltimbanco ganha impulso (+${G.t.salt}).` }, { t: 'move', r, n: G.t.salt, src: r });
-    if (G.t.pop) { const v = d6(); fx.push({ t: 'log', m: `Pipoqueiro estourou e rolou ${v}!` }, { t: 'move', r, n: v, src: r }); }
+    if (G.t.pop) { const v = d6(); ev(G, { k: 'roll', r, v: [v] }); fx.push({ t: 'log', m: `Pipoqueiro estourou e rolou ${v}!` }, { t: 'move', r, n: v, src: r }); }
     if (m.id === 'bailarina' && onTrack(G).every(i => i === r || G.rs[i].pos !== m.pos)) fx.push({ t: 'log', m: 'Bailarina dá uma pirueta.' }, { t: 'move', r, n: 1, src: r });
     if (G.t.cometa) fx.push({ t: 'log', m: 'Cometinha se estabaca no fim!' }, { t: 'fall', r });
     front(G, fx);
   }
 
-  const API = { FIN, PTS, TRILHAS, ESPECIAIS, ATLETAS, BY, novoJogo, agir, rodar };
+  const API = { FIN, PTS, TRILHAS, ESPECIAIS, NOMES_ESP, ATLETAS, BY, novoJogo, agir, rodar };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CM = API;
 })(typeof window !== 'undefined' ? window : globalThis);

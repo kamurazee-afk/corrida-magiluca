@@ -7,7 +7,7 @@ Jogo de corrida caótica para **2 a 8 jogadores**. Cada jogador recruta 4 atleta
 2. Revele o dobro de cartas do número de jogadores (8 jogadores = 16 cartas).
 3. Cada jogador pega 1 atleta, em ordem; ao chegar no último, a ordem volta (o último pega de novo). Cada um fica com 2.
 4. Revele novas cartas e repita, começando pelo jogador seguinte ao primeiro da rodada anterior. Todos terminam com 4.
-5. São 36 atletas: com 8 jogadores, 32 são recrutados e sobram 4.
+5. São 37 atletas: com 8 jogadores, 32 são recrutados e sobram 5.
 
 ## Cada corrida
 - Todos escolhem em segredo um atleta que ainda não correu e revelam juntos.
@@ -28,10 +28,11 @@ Jogo de corrida caótica para **2 a 8 jogadores**. Cada jogador recruta 4 atleta
 - **Trocar de lugar:** não é movimento, não ultrapassa.
 - **Mover -N:** voltar N casas (nunca antes do Início).
 
-## Trilha Doida
-- Estrela (casas 4, 13, 25): +1 ponto.
-- Setas (7: +3, 16: -4, 22: +2): contam como movimento novo.
-- Pedras (10, 19, 27): o atleta cai.
+## Obstáculos
+- **Trilha Calma:** estrelas (6, 21), lama (11), baú (15), seta +2 (26).
+- **Trilha Doida:** estrelas (3, 13, 25), lama (5, 18, 29), setas (7: +3, 16: -4, 22: +2), baús (9, 24), pedras (10, 19, 27), portal (12 → 20).
+- Estrela: +1 ponto. Seta: movimento novo. Pedra: cai. Lama: -1 na próxima ação. Portal: teletransporte. Baú: rola 1 dado (1-2 cai, 3-4 nada, 5-6 +1 ponto).
+- Avisos aparecem na tela e os prêmios ficam na linha de cada jogador no placar.
 
 ## Pontuação
 | Corrida | 1º | 2º |
@@ -43,7 +44,7 @@ Jogo de corrida caótica para **2 a 8 jogadores**. Cada jogador recruta 4 atleta
 
 Mais 1 ponto por estrela ou poder que dê pontos. Empate: comemorem juntos.
 
-## Os 36 atletas
+## Os 37 atletas
 - **Cometinha** — Quando eu rolar 6, posso mover 12 no lugar. Se fizer, eu caio no fim do movimento.
 - **Tartaruga Turbo** — Quando eu rolar 1 ou 2, movo 5 no lugar.
 - **Bruxa do Brejo** — Quando eu paro num espaço com outros atletas, todos eles caem.
@@ -74,9 +75,10 @@ Mais 1 ponto por estrela ou poder que dê pontos. Empate: comemorem juntos.
 - **Cientista Maluca** — Depois de rolar, posso trocar meu dado pelo lado oposto (7 menos o valor).
 - **Ladrão de Sombras** — Uma vez por corrida, quando um atleta me ultrapassa, posso trocar de lugar com ele.
 - **Tamanduá Sabido** — Se eu estiver a 6 espaços ou menos da chegada, ganho +2 na ação principal.
-- **Abelha Operária** — Quando eu paro num espaço especial (estrela, seta ou pedra), ganho 1 ponto.
+- **Abelha Operária** — Quando eu paro num espaço especial (estrela, seta, pedra, lama, portal ou baú), ganho 1 ponto.
 - **Camaleão** — Antes da minha ação principal, posso usar o último valor rolado na corrida +1 em vez de rolar.
 - **Trovão** — Quando eu rolar 3, todos os outros atletas a até 2 espaços de mim caem.
 - **Caracol Paciente** — Quando eu rolar 1, 2 ou 3, ganho uma concha. Antes da ação principal, posso gastar todas: +2 por concha.
 - **Pipoqueiro** — Quando eu rolar 3, depois de mover eu rolo de novo e movo esse valor também.
+- **Hipopótamo Pançudo** — Ninguém pode ficar no meu espaço (fora o Início). Quem pararia nele fica no espaço logo atrás de mim.
 - **Capivara Zen** — Poderes de outros atletas não podem me mover para trás.

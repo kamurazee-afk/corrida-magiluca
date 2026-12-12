@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Corrida Mágiluca</title>
-<meta name="claude:search" content="Corrida Mágiluca é um jogo de tabuleiro de corrida caótica para 2 a 8 jogadores, jogável no mesmo aparelho ou em sala online. Cada jogador recruta 4 atletas mágicos com poderes malucos e corre 4 corridas numa trilha em serpentina, rolando um dado. Visual de parque noturno com criaturas coloridas, cartas de atletas e placar.">
+<meta name="claude:search" content="Corrida Mágiluca é um jogo de tabuleiro de corrida caótica em 3D para 2 a 8 jogadores, jogável no mesmo aparelho ou em sala online. Cada jogador recruta 4 atletas mágicos com poderes malucos e corre 4 corridas numa trilha com obstáculos, rolando dados 3D. Visual de parque noturno com criaturas coloridas, cartas de atletas e placar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -53,13 +53,13 @@ nav.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
 .tok.fallen{transform:rotate(90deg);filter:saturate(.3)}
 .die{width:64px;height:64px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:44px "Lilita One"}
 .dice{display:flex;gap:8px}
-.act{background:var(--coral);color:#2b1236;border-radius:18px;padding:16px;margin-bottom:14px}
+.act{background:var(--coral);color:#2b1236;border-radius:18px;padding:14px 16px;margin-bottom:12px}
 .act.wait{background:var(--bg2);color:var(--ink)}
 .act h3{margin-bottom:8px}
 .act .row button{background:#2b1236;color:var(--ink)}
 .act.wait .row button{background:var(--coral);color:#2b1236}
 .score{display:grid;gap:6px;margin-bottom:14px}
-.pl{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px 10px}
+.pl{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:start;background:var(--bg2);border-radius:12px;padding:8px 10px}
 .pl .dot{width:14px;height:14px;border-radius:50%}
 .pl .pts{font:22px "Lilita One";color:var(--gold)}
 .pl small{display:block;color:var(--dim);font-size:13px}
@@ -91,6 +91,29 @@ button.card:hover{transform:translateY(-2px)}
 .err{color:var(--coral);font-weight:700}
 .code{font:40px "Lilita One";letter-spacing:4px;color:var(--gold)}
 .hidden{display:none!important}
+
+#b3wrap{position:relative;height:min(68vh,560px);min-height:340px;border-radius:20px;overflow:hidden;background:#2b1236;margin-bottom:10px}
+@media(max-width:600px){#b3wrap{height:min(64vh,560px)}}
+#b3wrap .hint{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--dim);pointer-events:none}
+.dice3d{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:22px;perspective:600px;opacity:0;transition:opacity .25s;pointer-events:none}
+.dice3d.on{opacity:1}
+.cube{width:64px;height:64px;position:relative;transform-style:preserve-3d}
+.cube .f{position:absolute;inset:0;background:#fff3dc;border-radius:12px;box-shadow:inset 0 0 0 3px #e7d3b0,inset 0 -6px 10px rgba(0,0,0,.12);display:grid;grid-template-columns:repeat(3,1fr);padding:9px;gap:2px;backface-visibility:hidden}
+.cube .f i{display:block;border-radius:50%}
+.cube .f i.p{background:#2b1236;margin:2px}
+.f1{transform:translateZ(32px)}.f6{transform:rotateY(180deg) translateZ(32px)}.f3{transform:rotateY(90deg) translateZ(32px)}.f4{transform:rotateY(-90deg) translateZ(32px)}.f2{transform:rotateX(90deg) translateZ(32px)}.f5{transform:rotateX(-90deg) translateZ(32px)}
+.f1 i.p{background:#ff6b4a}
+#toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:20;width:min(92vw,440px);pointer-events:none}
+.toast{display:flex;gap:10px;align-items:center;background:#fff3dc;color:#2b1236;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35);border-left:8px solid var(--c);animation:tin .3s ease-out}
+.toast.me{background:var(--gold);font-size:18px}
+.toast svg{width:30px;height:30px;flex:none}
+@keyframes tin{from{transform:translateY(20px);opacity:0}}
+.mesa{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.mesa span{display:inline-flex;align-items:center;gap:2px;background:#1f0c28;border-radius:8px;padding:1px 6px 1px 3px;font-size:13px;font-weight:800;color:var(--ink)}
+.mesa svg{width:18px;height:18px}
+.pl.flash{animation:fl 1.2s}
+@keyframes fl{0%,60%{background:var(--gold);color:#2b1236}}
+.act.busy{background:var(--bg2);color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -146,10 +169,11 @@ button.card:hover{transform:translateY(-2px)}
   <section id="v-jogo" class="band hidden"><div class="wrap game">
     <div>
       <div class="boardhead"><h2 id="bh"></h2><span class="tag" id="bt"></span></div>
+      <div id="actbox"></div>
+      <div id="b3wrap" class="hidden"></div>
       <div id="stage"></div>
     </div>
     <aside>
-      <div id="actbox"></div>
       <div id="score" class="score"></div>
       <h3 style="margin-bottom:6px">Narração</h3>
       <div id="log" class="log" aria-live="polite"></div>
@@ -166,7 +190,7 @@ button.card:hover{transform:translateY(-2px)}
         <li>Revele o dobro de cartas do número de jogadores (8 jogadores: 16 cartas).</li>
         <li>Em ordem, cada um pega 1 atleta; ao chegar no último, a ordem volta (o último pega de novo). Assim cada um fica com 2.</li>
         <li>Revele novas cartas e repita, começando pelo jogador seguinte ao primeiro da rodada anterior. Todos terminam com 4 atletas.</li>
-        <li>Há 36 atletas: com 8 jogadores, 32 são recrutados.</li>
+        <li>Há 37 atletas: com 8 jogadores, 32 são recrutados.</li>
       </ul></section>
       <section><h3>Antes de cada corrida</h3><p>Todos escolhem em segredo um atleta da própria equipe que ainda não correu e revelam juntos. Cada atleta corre uma única vez no jogo, e as últimas corridas valem mais.</p></section>
       <section><h3>Seu turno</h3><ul>
@@ -187,22 +211,26 @@ button.card:hover{transform:translateY(-2px)}
         <li><b>Mover -N:</b> voltar N espaços (nunca antes do Início).</li>
         <li><b>Último / líder:</b> o atleta mais perto do Início / da chegada, entre os que ainda correm.</li>
       </ul></section>
-      <section><h3>As trilhas</h3><p>As corridas alternam: Calma, Doida, Calma, Doida. A Trilha Calma não tem casas especiais. A Trilha Doida tem:</p>
+      <section><h3>As trilhas e os obstáculos</h3><p>As corridas alternam: Calma, Doida, Calma, Doida. A Trilha Calma tem poucos obstáculos; a Doida é cheia deles:</p>
         <div class="legend" id="legend"></div>
-        <p>Seta conta como um movimento novo. Pedra faz cair. Estrela dá 1 ponto.</p></section>
+        <ul><li><b>Estrela:</b> ganha 1 ponto, que fica guardado na sua parte da mesa.</li><li><b>Seta:</b> avança ou volta o número indicado (conta como um movimento novo).</li><li><b>Pedra:</b> o atleta cai.</li><li><b>Lama:</b> -1 na próxima ação principal.</li><li><b>Portal:</b> teletransporta para a saída do portal, mais à frente.</li><li><b>Baú surpresa:</b> rola 1 dado. 1 ou 2 é armadilha e você cai; 3 ou 4 está vazio; 5 ou 6 é tesouro e vale 1 ponto.</li></ul>
+        <p>Sempre que algo acontece com o seu atleta, um aviso aparece na tela e os prêmios ficam na sua linha do placar.</p></section>
       <section><h3>Pontuação</h3><p>Corrida 1: 4 e 2 pontos. Corrida 2: 5 e 2. Corrida 3: 6 e 3. Corrida 4: 7 e 3. Mais 1 ponto por estrela ou poder que dê pontos.</p></section>
       <section><h3>Com 2 a 8 jogadores</h3><p>As regras são as mesmas para qualquer número de jogadores. Com 7 ou 8 a pista fica lotada e os poderes que dependem de dividir espaço brilham. Com 2 jogadores, cada corrida é um duelo direto.</p></section>
     </div>
   </div></section>
 
   <section id="v-atletas" class="band hidden"><div class="wrap">
-    <h2>Os 36 atletas</h2>
-    <p class="note" style="margin-top:-6px">Todos originais desta versão. Com 8 jogadores, cada um recruta 4 e sobram 4.</p>
+    <h2>Os 37 atletas</h2>
+    <p class="note" style="margin-top:-6px">Todos originais desta versão. Com 8 jogadores, cada um recruta 4 e sobram 5.</p>
     <div class="cards" id="gallery"></div>
   </div></section>
 </main>
+<div id="toasts" aria-live="polite"></div>
 
 <script src="vendor/peerjs.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="board3d.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body>

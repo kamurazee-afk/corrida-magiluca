@@ -15,7 +15,9 @@ O anfitrião processa as jogadas, então precisa manter a página aberta até o 
 Também dá para jogar todos no mesmo aparelho, em **Jogar neste aparelho**.
 
 ## Arquivos
-- `engine.js`: as regras e os 36 atletas (sem interface).
+- `engine.js`: as regras, obstáculos e os 37 atletas (sem interface).
+- `board3d.js`: tabuleiro, personagens e dados em 3D (Three.js).
+- `vendor/three.min.js`: Three.js r160 (licença MIT).
 - `app.js`: a interface e a sala online.
 - `index.html`: a página.
 - `vendor/peerjs.min.js`: PeerJS 1.5.4 (licença MIT).

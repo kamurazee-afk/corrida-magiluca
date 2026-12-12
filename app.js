@@ -27,6 +27,17 @@ const ICON = {
   pedra: '<svg viewBox="0 0 24 24"><path d="M3 18 C3 11 7 6 12 6 C18 6 21 11 21 18Z" fill="#8a7f8f"/><path d="M12 6 C18 6 21 11 21 18 H14Z" fill="#5e5464"/><ellipse cx="9" cy="10" rx="2.4" ry="1.4" fill="#c9c0cc"/></svg>',
   seta: n => `<svg viewBox="0 0 24 24"><path d="${n > 0 ? 'M3 9h11V4l8 8-8 8v-5H3z' : 'M21 9H10V4l-8 8 8 8v-5h11z'}" fill="${n > 0 ? '#2ec4b6' : '#ff6b4a'}" stroke="#2b1236" stroke-width="1"/><text x="12" y="15" font-size="8" text-anchor="middle" font-weight="800" fill="#2b1236">${n > 0 ? '+' + n : n}</text></svg>`
 };
+Object.assign(ICON, {
+  lama: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="10" ry="5" fill="#7a5230"/><ellipse cx="9" cy="14" rx="3" ry="1.3" fill="#a9784a"/><circle cx="16" cy="11" r="1.6" fill="#7a5230"/></svg>',
+  portal: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="7" ry="10" fill="#9b8cff" stroke="#2b1236" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="4" ry="6.5" fill="#2b1236"/><ellipse cx="12" cy="12" rx="2" ry="3.5" fill="#d8d0ff"/></svg>',
+  saida: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="7" ry="10" fill="none" stroke="#9b8cff" stroke-width="2.5" stroke-dasharray="3 2"/></svg>',
+  bau: '<svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="2" fill="#b5651d" stroke="#2b1236"/><path d="M3 10 Q12 2 21 10Z" fill="#d98a3a" stroke="#2b1236"/><rect x="10" y="9" width="4" height="5" rx="1" fill="#ffd23f" stroke="#2b1236"/></svg>',
+  ouro: '<svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffd23f" stroke="#7a4a00"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4" fill="none" stroke="#7a4a00" stroke-width="1.5"/><rect x="10.5" y="13" width="3" height="4" fill="#d9a400"/><rect x="7" y="17" width="10" height="3" rx="1" fill="#7a4a00"/></svg>',
+  prata: '<svg viewBox="0 0 24 24"><path d="M8 2l4 7 4-7" fill="none" stroke="#2ec4b6" stroke-width="3"/><circle cx="12" cy="15" r="6" fill="#d7dde3" stroke="#6b7681" stroke-width="1.5"/><text x="12" y="18" font-size="7" text-anchor="middle" font-weight="800" fill="#4a5560">2</text></svg>',
+  poder: '<svg viewBox="0 0 24 24"><path d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z" fill="#ff8fc7" stroke="#2b1236" stroke-width="1"/></svg>',
+  coruja: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="8" fill="#b08968"/><circle cx="9" cy="12" r="3" fill="#fff"/><circle cx="15" cy="12" r="3" fill="#fff"/><circle cx="9" cy="12" r="1.3" fill="#2b1236"/><circle cx="15" cy="12" r="1.3" fill="#2b1236"/><path d="M11 15l1 2 1-2z" fill="#ffb400"/></svg>',
+  queda: '<svg viewBox="0 0 24 24"><path d="M4 18h16" stroke="#2b1236" stroke-width="2"/><circle cx="8" cy="15" r="3" fill="#ff6b4a"/><path d="M11 15h8" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round"/><path d="M14 6l2 3M18 5l-1 3M10 7l2 2" stroke="#ffd23f" stroke-width="1.6"/></svg>'
+});
 const espIcon = e => e.k === 'seta' ? ICON.seta(e.n) : ICON[e.k];
 
 function card(id, extra = '', tag = 'div', attrs = '') {
@@ -40,7 +51,7 @@ function boardHTML(G, trilha) {
   let cells = '';
   for (let p = 0; p <= FIN; p++) {
     const r = Math.floor(p / cols), c0 = p % cols, c = r % 2 ? cols - 1 - c0 : c0;
-    const esp = trilha === 'doida' ? ESPECIAIS[p] : null;
+    const esp = (ESPECIAIS[trilha] || {})[p];
     const toks = G ? G.rs.map((x, i) => ({ x, i })).filter(o => o.x.pos === p && (!o.x.done || p === FIN)).map(o =>
       `<span class="tok ${o.x.fallen ? 'fallen' : ''}" title="${esc(BY[o.x.id].nome)} de ${esc(G.ps[o.x.o].nome)}${o.x.fallen ? ' (caído)' : ''}">${sprite(o.x.id, 32, CORES[o.x.o])}</span>`).join('') : '';
     cells += `<div class="cell ${p === 0 ? 'start' : ''} ${p === FIN ? 'fin' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}"><span class="num">${p === 0 ? 'Início' : p === FIN ? 'Chegada' : p}</span>${esp ? `<span class="esp">${espIcon(esp)}</span>` : ''}<div class="toks">${toks}</div></div>`;
@@ -84,8 +95,8 @@ function heroBoard() {
 function syncNames() { names = names.map((n, i) => ($('nm' + i) ? $('nm' + i).value.trim() : n) || 'Jogador ' + (i + 1)); ls.set('cm-nomes', names); }
 $('names').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; syncNames(); names.splice(+b.dataset.rm, 1); renderInicio(); });
 $('addp').onclick = () => { syncNames(); if (names.length < 8) names.push('Jogador ' + (names.length + 1)); renderInicio(); };
-$('startLocal').onclick = () => { syncNames(); mode = 'local'; G = CM.novoJogo(names.slice()); saveLocal(); route(); };
-$('resume').onclick = () => { const s = ls.get('cm-local'); if (s) { mode = 'local'; G = s; route(); } };
+$('startLocal').onclick = () => { syncNames(); resetAnim(); A.last = 0; mode = 'local'; G = CM.novoJogo(names.slice()); saveLocal(); route(); };
+$('resume').onclick = () => { const s = ls.get('cm-local'); if (s) { resetAnim(); mode = 'local'; G = s; route(); } };
 $('quit').onclick = () => {
   if (mode === 'online') { leaveRoom(); }
   G = null; mode = null; route();
@@ -113,23 +124,84 @@ function render() {
   } else if (G.phase === 'pick') {
     st = pickStage(me);
   } else {
-    st = boardHTML(G, trilha) + (trilha === 'doida' ? '<div class="legend">' + legendHTML() + '</div>' : '');
+    const tem3d = (G.phase === 'race' || G.phase === 'raceEnd') && garantir3D();
+    st = tem3d ? '' : boardHTML(G, trilha);
+    st += '<div class="legend">' + legendHTML() + '</div>';
     if (G.phase === 'race' || G.phase === 'raceEnd') st += `<h3 style="margin:16px 0 8px">Atletas nesta corrida</h3><div class="cards">${G.rs.map(x => card(x.id, x.done ? 'sel' : '', 'div', `style="border-top:6px solid ${CORES[x.o]}"`)).join('')}</div>`;
   }
+  $('b3wrap').classList.toggle('hidden', !(b3 && (G.phase === 'race' || G.phase === 'raceEnd')));
   $('stage').innerHTML = st;
-  $('actbox').innerHTML = actBox(me);
+  feed();
+  if (A.busy) paintAct(); else $('actbox').innerHTML = actBox(me);
   // placar
   const cur = G.phase === 'race' && G.t ? G.rs[G.t.r].o : null;
   $('score').innerHTML = G.ps.map((p, s) => {
     const r = G.rs.find(x => x.o === s);
     const sub = G.phase === 'race' || G.phase === 'raceEnd' ? (r ? `${esc(BY[r.id].nome)} · ${r.done ? 'chegou' : 'casa ' + r.pos}${r.fallen ? ' · caído' : ''}` : '') : `${p.hand.length} atletas · ${p.hand.length - p.used.length} sem correr`;
-    return `<div class="pl ${cur === s ? 'turn' : ''}"><span class="dot" style="background:${CORES[s]}"></span><div><b>${esc(p.nome)}${me === s ? ' (você)' : ''}</b><small>${sub}</small></div><span class="pts" title="${p.gold} de chegadas + ${p.bronze} extras">${p.gold + p.bronze}</span></div>`;
+    return `<div class="pl ${cur === s ? 'turn' : ''}" data-s="${s}"><span class="dot" style="background:${CORES[s]};margin-top:6px"></span><div><b>${esc(p.nome)}${me === s ? ' (você)' : ''}</b><small>${sub}</small>${mesaHTML(p)}</div><span class="pts" title="${p.gold} de chegadas + ${p.bronze} extras">${p.gold + p.bronze}</span></div>`;
   }).join('');
   $('log').innerHTML = G.log.slice().reverse().slice(0, 40).map(l => `<p class="${esc(l.c)}">${esc(l.m)}</p>`).join('');
 }
 function legendHTML() {
-  return `<span>${ICON.estrela} Estrela: +1 ponto</span><span>${ICON.seta(3)} Seta: avança</span><span>${ICON.seta(-4)} Seta: volta</span><span>${ICON.pedra} Pedra: cai</span>`;
+  return `<span>${ICON.estrela} Estrela: +1 ponto</span><span>${ICON.seta(3)} Seta: avança</span><span>${ICON.seta(-4)} Seta: volta</span><span>${ICON.pedra} Pedra: cai</span><span>${ICON.lama} Lama: -1 na próxima ação</span><span>${ICON.portal} Portal: teletransporta à frente</span><span>${ICON.bau} Baú: rola 1 dado (1-2 cai, 5-6 +1 ponto)</span>`;
 }
+const ITEM_NOME = { estrela: 'estrela', ouro: '1º lugar', prata: '2º lugar', bau: 'baú', poder: 'poder', coruja: 'previsão' };
+function mesaHTML(p) {
+  const it = p.itens || []; if (!it.length) return '';
+  const grupos = {}; it.forEach(x => { grupos[x.k] = grupos[x.k] || { n: 0, pts: 0 }; grupos[x.k].n++; grupos[x.k].pts += x.pts; });
+  return `<div class="mesa">${Object.entries(grupos).map(([k, g]) => `<span title="${g.n}× ${ITEM_NOME[k] || k}: ${g.pts} pontos">${ICON[k] || ICON.poder}${g.n > 1 ? '×' + g.n : ''}</span>`).join('')}</div>`;
+}
+
+// ---------- animação ----------
+const A = { q: [], busy: false, last: null };
+let b3 = null, b3tentou = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function resetAnim() { A.q = []; A.last = null; }
+function garantir3D() {
+  if (b3 || b3tentou || !window.Board3D || !window.THREE) return b3;
+  b3tentou = true;
+  try { b3 = Board3D.criar($('b3wrap'), CM); } catch (e) { console.warn(e); b3 = null; }
+  if (b3) $('b3wrap').insertAdjacentHTML('beforeend', '<span class="hint">Arraste para girar o tabuleiro</span>');
+  return b3;
+}
+function feed() {
+  if (!G) return;
+  if (A.last == null) { A.last = G.evn || 0; if (b3 && G.rs && G.rs.length) b3.sync(G); return; }
+  const novos = (G.ev || []).filter(e => e.id > A.last);
+  if (!novos.length) return;
+  A.last = novos[novos.length - 1].id;
+  A.q.push(...novos);
+  pump();
+}
+async function pump() {
+  if (A.busy) return;
+  A.busy = true; paintAct();
+  while (A.q.length) {
+    const e = A.q.shift();
+    try {
+      if (e.k === 'note') { toast(e); await sleep(b3 ? 650 : 250); }
+      else if (b3 && view === 'jogo' && G && G.rs && G.rs.length) await b3.tocar(e, G);
+    } catch (x) { console.warn(x); }
+  }
+  A.busy = false;
+  if (b3 && G && G.rs && G.rs.length) b3.sync(G);
+  render();
+}
+function toast(e) {
+  if (!G || !G.ps[e.seat]) return;
+  const me = mode === 'online' ? net.me : null;
+  const meu = me === e.seat;
+  const el = document.createElement('div');
+  el.className = 'toast' + (meu ? ' me' : '');
+  el.style.setProperty('--c', CORES[e.seat]);
+  el.innerHTML = `${ICON[e.ic] || (e.ic === 'seta' ? ICON.seta(1) : ICON.poder)}<span>${meu ? 'Você: ' : esc(G.ps[e.seat].nome) + ': '}${esc(e.txt)}</span>`;
+  $('toasts').appendChild(el);
+  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  setTimeout(() => el.remove(), meu ? 5000 : 3500);
+  const row = document.querySelector(`#score .pl[data-s="${e.seat}"]`);
+  if (row) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+}
+function paintAct() { if (A.busy && G) $('actbox').innerHTML = '<div class="act busy"><h3>Rolando…</h3><p style="margin:0">Acompanhe a jogada no tabuleiro.</p></div>'; }
 
 function pickStage(me) {
   const falta = G.ps.map((p, s) => s).filter(s => G.picks[s] == null);
@@ -180,8 +252,8 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.draft) { const s = G.draft.order[G.draft.k]; act(mode === 'local' ? s : me, { type: 'draft', id: t.dataset.draft }); }
   else if (t.dataset.pick) { localPickReveal = false; act(+t.dataset.seat, { type: 'pick', id: t.dataset.pick }); }
-  else if (t.dataset.ans != null) act(mode === 'local' ? G.pending.seat : me, { type: 'answer', i: +t.dataset.ans });
-  else if (t.id === 'go') act(mode === 'local' ? G.rs[G.t.r].o : me, { type: 'go' });
+  else if (t.dataset.ans != null) G.pending && act(mode === 'local' ? G.pending.seat : me, { type: 'answer', i: +t.dataset.ans });
+  else if (t.id === 'go') G.t && G.phase === 'race' && act(mode === 'local' ? G.rs[G.t.r].o : me, { type: 'go' });
   else if (t.id === 'next') act(mode === 'local' ? 0 : me, { type: 'next' });
   else if (t.id === 'reveal') { localPickReveal = true; render(); }
 });
@@ -309,6 +381,7 @@ $('resumehost').onclick = async () => {
 };
 
 function startRoom(code, isHost, nome, sala) {
+  resetAnim();
   net = { code, host: isHost, seats: [], me: null, sala: null, nome };
   mode = 'online'; msg('');
   if (P2P) {
