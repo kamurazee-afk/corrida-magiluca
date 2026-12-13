@@ -313,38 +313,73 @@
     }
     function baseScale(i) { return racers[i] && racers[i].userData.big ? 1.45 : 1; }
 
-    let dadosEl = null;
-    function dados(vals) {
-      if (!dadosEl) { dadosEl = document.createElement('div'); dadosEl.className = 'dice3d'; container.appendChild(dadosEl); }
-      const faces = v => Array.from({ length: 6 }, (_, k) => k + 1).map(n => `<div class="f f${n}">${pips(n)}</div>`).join('');
-      dadosEl.innerHTML = vals.map(() => `<div class="cube">${faces()}</div>`).join('');
-      dadosEl.classList.add('on');
-      const rot = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
-      const cubes = [...dadosEl.querySelectorAll('.cube')];
-      cubes.forEach(c => { c.style.transition = 'none'; c.style.transform = `translateY(-140px) rotateX(${Math.random() * 360}deg) rotateY(${Math.random() * 360}deg)`; });
-      void dadosEl.offsetWidth;
-      cubes.forEach((c, k) => {
-        const [x, y] = rot[vals[k]];
-        c.style.transition = reduced ? 'none' : 'transform 1.15s cubic-bezier(.2,.9,.25,1.12)';
-        c.style.transform = `translateY(0) rotateX(${x + 720 + 360 * k}deg) rotateY(${y + 720}deg)`;
+    // ---------- dados 3D que caem no tabuleiro ----------
+    function texFace(n) {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff3dc'; g.fillRect(0, 0, 128, 128);
+      g.strokeStyle = '#e2c9a0'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120);
+      const P = { 1: [[64, 64]], 2: [[34, 34], [94, 94]], 3: [[30, 30], [64, 64], [98, 98]], 4: [[34, 34], [94, 34], [34, 94], [94, 94]], 5: [[32, 32], [96, 32], [64, 64], [32, 96], [96, 96]], 6: [[34, 28], [94, 28], [34, 64], [94, 64], [34, 100], [94, 100]] }[n];
+      g.fillStyle = n === 1 ? '#ff6b4a' : '#2b1236';
+      P.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, n === 1 ? 18 : 12, 0, Math.PI * 2); g.fill(); });
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+    }
+    // ordem das faces do BoxGeometry: +x, -x, +y, -y, +z, -z
+    const FACES = [3, 4, 1, 6, 2, 5];
+    const matsDado = FACES.map(n => new T.MeshStandardMaterial({ map: texFace(n), roughness: .35 }));
+    const geoDado = new T.BoxGeometry(.9, .9, .9);
+    const virar = {
+      1: new T.Euler(0, 0, 0), 6: new T.Euler(Math.PI, 0, 0), 2: new T.Euler(-Math.PI / 2, 0, 0),
+      5: new T.Euler(Math.PI / 2, 0, 0), 3: new T.Euler(0, 0, Math.PI / 2), 4: new T.Euler(0, 0, -Math.PI / 2)
+    };
+    let dadosNaMesa = [];
+    function limparDados() { dadosNaMesa.forEach(d => scene.remove(d)); dadosNaMesa = []; }
+    async function dados(vals) {
+      limparDados();
+      const centro = racers[ativo] ? racers[ativo].position.clone() : new T.Vector3();
+      const cubos = vals.map((v, k) => {
+        const d = new T.Mesh(geoDado, matsDado); d.castShadow = true;
+        scene.add(d); dadosNaMesa.push(d);
+        const lado = (k - (vals.length - 1) / 2) * 1.3;
+        const fim = new T.Vector3(Math.max(-6, Math.min(6, centro.x * .6 + lado)), .45, Math.max(-3.5, Math.min(3.5, centro.z * .6 + .8)));
+        const ini = new T.Vector3(fim.x - 3 + Math.random() * 1.5, 9 + Math.random(), fim.z + 4 + Math.random());
+        const qFim = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.random() * Math.PI * 2).multiply(new T.Quaternion().setFromEuler(virar[v]));
+        const eixo = new T.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize();
+        const giro = 14 + Math.random() * 6;
+        d.position.copy(ini);
+        return { d, ini, fim, qFim, eixo, giro };
       });
-      return sleep(reduced ? 300 : 1500);
+      const dur = reduced ? 200 : 1600;
+      await tween(dur, k => {
+        cubos.forEach(c => {
+          // queda com dois quiques
+          let y, h;
+          if (k < .45) { const u = k / .45; y = c.ini.y + (c.fim.y - c.ini.y) * u * u; h = u; }
+          else if (k < .72) { const u = (k - .45) / .27; y = c.fim.y + Math.sin(u * Math.PI) * 1.2; h = 1; }
+          else if (k < .88) { const u = (k - .72) / .16; y = c.fim.y + Math.sin(u * Math.PI) * .35; h = 1; }
+          else { y = c.fim.y; h = 1; }
+          const xz = Math.min(1, k / .8), e = 1 - (1 - xz) ** 3;
+          c.d.position.set(c.ini.x + (c.fim.x - c.ini.x) * e, y, c.ini.z + (c.fim.z - c.ini.z) * e);
+          const qGiro = new T.Quaternion().setFromAxisAngle(c.eixo, c.giro * (1 - k) * (1 - k));
+          const qAlvo = c.qFim.clone().multiply(qGiro);
+          c.d.quaternion.copy(qAlvo);
+          void h;
+        });
+      });
+      cubos.forEach(c => { c.d.position.copy(c.fim); c.d.quaternion.copy(c.qFim); });
+      await sleep(reduced ? 200 : 700);
     }
-    function pips(n) {
-      const pos = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] }[n];
-      return Array.from({ length: 9 }, (_, k) => `<i${pos.includes(k + 1) ? ' class="p"' : ''}></i>`).join('');
-    }
-    function esconderDados() { if (dadosEl) dadosEl.classList.remove('on'); }
+    function esconderDados() { }
 
     async function tocar(e, G) {
       if (e.k === 'start' || meta !== G.rs.map(r => r.id + r.o).join()) {
         if (G.trilha !== trilha) { trilha = G.trilha; montarTabuleiro(); }
-        montarAtletas(G);
+        limparDados(); montarAtletas(G);
         if (e.k === 'start') { e.pos.forEach((p, i) => { vis[i].pos = p; vis[i].fallen = e.fallen[i]; }); await sleep(300); return; }
       }
       const v = vis[e.r];
       switch (e.k) {
-        case 'turn': ativo = e.r; esconderDados(); await sleep(250); break;
+        case 'turn': ativo = e.r; limparDados(); await sleep(250); break;
         case 'roll': await dados(e.v); break;
         case 'move': await pular(e.r, v.pos, e.to); break;
         case 'tele': await teleporta(e.r, e.to); break;

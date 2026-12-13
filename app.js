@@ -125,7 +125,7 @@ function render() {
     st = pickStage(me);
   } else {
     const tem3d = (G.phase === 'race' || G.phase === 'raceEnd') && garantir3D();
-    st = tem3d ? '' : boardHTML(G, trilha);
+    st = tem3d ? '' : (aviso3D && (G.phase === 'race' || G.phase === 'raceEnd') ? `<p class="err">${esc(aviso3D)}</p>` : '') + boardHTML(G, trilha);
     st += '<div class="legend">' + legendHTML() + '</div>';
     if (G.phase === 'race' || G.phase === 'raceEnd') st += `<h3 style="margin:16px 0 8px">Atletas nesta corrida</h3><div class="cards">${G.rs.map(x => card(x.id, x.done ? 'sel' : '', 'div', `style="border-top:6px solid ${CORES[x.o]}"`)).join('')}</div>`;
   }
@@ -154,13 +154,14 @@ function mesaHTML(p) {
 
 // ---------- animação ----------
 const A = { q: [], busy: false, last: null };
-let b3 = null, b3tentou = false;
+let b3 = null, b3tentou = false, aviso3D = '';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function resetAnim() { A.q = []; A.last = null; }
 function garantir3D() {
   if (b3 || b3tentou || !window.Board3D || !window.THREE) return b3;
   b3tentou = true;
   try { b3 = Board3D.criar($('b3wrap'), CM); } catch (e) { console.warn(e); b3 = null; }
+  if (!b3) aviso3D = 'O 3D não abriu neste navegador (WebGL desligado ou indisponível). Tente pelo Chrome atualizado.';
   if (b3) $('b3wrap').insertAdjacentHTML('beforeend', '<span class="hint">Arraste para girar o tabuleiro</span>');
   return b3;
 }
@@ -228,7 +229,7 @@ function actBox(me) {
       return `<div class="act"><h3>Decisão de ${esc(G.ps[P.seat].nome)}</h3><p style="margin:0 0 10px">${esc(P.text)}</p>${can ? `<div class="row">${P.opts.map((o, i) => `<button data-ans="${i}">${esc(o.label)}</button>`).join('')}</div>` : '<p class="note" style="color:#2b1236">Aguardando a decisão…</p>'}</div>`;
     }
     const r = G.rs[G.t.r], s = r.o, can = mode === 'local' || s === me;
-    const dice = G.die ? `<div class="dice">${G.die.map(v => `<div class="die">${v}</div>`).join('')}</div>` : '';
+    const dice = G.die && !b3 ? `<div class="dice">${G.die.map(v => `<div class="die">${v}</div>`).join('')}</div>` : '';
     const lbl = G.t.skip ? 'Continuar' : G.t.fixed != null ? `Mover ${G.t.fixed}` : 'Rolar o dado';
     return `<div class="act wait"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3>Vez de ${esc(G.ps[s].nome)}</h3><p class="note" style="margin:2px 0 10px">${esc(BY[r.id].nome)} · ${esc(BY[r.id].poder)}</p></div>${dice}</div>${can && G.waitRoll ? `<div class="row"><button id="go">${lbl}</button></div>` : ''}</div>`;
   }
