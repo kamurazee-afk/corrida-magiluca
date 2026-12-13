@@ -18,43 +18,43 @@
 
   // 37 atletas originais. Os poderes são resolvidos no motor pelo id.
   const ATLETAS = [
-    ['cometinha', 'Cometinha', 'Uma faísca que fugiu do céu.', 'Quando eu rolar 6, posso mover 12 no lugar. Se fizer, eu caio no fim do movimento.'],
-    ['tartaruga', 'Tartaruga Turbo', 'Lenta por fora, nitro por dentro.', 'Quando eu rolar 1 ou 2, movo 5 no lugar.'],
+    ['cometinha', 'Cometinha', 'Uma faísca que fugiu do céu.', 'Quando eu rolar 6, posso mover 12. Se fizer, quem eu ultrapassar cai, e eu também caio no fim.'],
+    ['tartaruga', 'Tartaruga Turbo', 'Lenta por fora, nitro por dentro.', 'Quando eu rolar 1 ou 2, movo 5 no lugar. Quem eu ultrapassar leva poeira: -1 na próxima ação.'],
     ['bruxa', 'Bruxa do Brejo', 'Tropeçar é o feitiço preferido dela.', 'Quando eu paro num espaço com outros atletas, todos eles caem.'],
-    ['melado', 'Poça de Melado', 'Doce, grudenta e rancorosa.', 'Quando um atleta me ultrapassa, ele move -1.'],
-    ['martelo', 'Martelinho', 'Pequeno, barulhento e sem paciência.', 'Quando eu ultrapasso um atleta, ele move -1.'],
-    ['vento', 'Vento Norte', 'Sopra sempre contra quem está na frente.', 'Antes da minha ação principal, posso fazer o atleta na liderança mover -2.'],
-    ['coruja', 'Coruja Vidente', 'Já viu o fim da corrida. Duas vezes.', 'No começo da corrida, posso prever o vencedor. Se acertar, ganho 2 pontos no fim.'],
-    ['balao', 'Balão Sonolento', 'Acorda quando fica para trás.', 'Se eu estiver sozinho em último no começo do meu turno, ganho +3 na ação principal.'],
-    ['faisca', 'Treinadora Faísca', 'Grita incentivos até para os rivais.', 'Todo atleta que rolar estando no meu espaço (eu incluída) ganha +1 na ação principal.'],
-    ['ima', 'Ímã Carente', 'Não suporta ficar longe de ninguém.', 'Antes da minha ação principal, todo atleta a até 3 espaços de mim move 1 em minha direção.'],
-    ['saltimbanco', 'Saltimbanco', 'Cada cabeça que pula vira impulso.', 'Na ação principal, para cada atleta que eu ultrapassar, movo +1 depois (máximo +3).'],
+    ['melado', 'Poça de Melado', 'Doce, grudenta e rancorosa.', 'Quando um atleta me ultrapassa, ele gruda e move -1.'],
+    ['martelo', 'Martelinho', 'Pequeno, barulhento e sem paciência.', 'Quando eu ultrapasso um atleta, dou uma marretada: ele move -1.'],
+    ['vento', 'Vento Norte', 'Sopra sempre contra quem está na frente.', 'Antes da minha ação principal, posso soprar o líder: ele move -2.'],
+    ['coruja', 'Coruja Vidente', 'Já viu o fim da corrida. Duas vezes.', 'No começo da corrida, posso prever o vencedor (acertou: +2 pontos). Quem me ultrapassar leva uma bicada: -1 na próxima ação.'],
+    ['balao', 'Balão Sonolento', 'Acorda quando fica para trás.', 'Se eu estiver sozinho em último, ganho +3 na ação principal. Quem eu ultrapassar leva um susto: -2 na próxima ação.'],
+    ['faisca', 'Treinadora Faísca', 'Grita incentivos até para os rivais.', 'Quando alguém me ultrapassa, eu grito com ele: -2 na próxima ação dele.'],
+    ['ima', 'Ímã Carente', 'Não suporta ficar longe de ninguém.', 'Antes da minha ação principal, todo atleta até 3 espaços à minha frente é puxado 1 para trás.'],
+    ['saltimbanco', 'Saltimbanco', 'Cada cabeça que pula vira impulso.', 'Na ação principal, pulo na cabeça de quem eu ultrapassar: movo +1 por atleta (máximo +3) e cada um recebe -1 na próxima ação.'],
     ['lesma', 'Lesma Pegajosa', 'Deixa um rastro que prende os pés.', 'Outros atletas que rolarem no meu espaço recebem -2 na ação principal.'],
     ['fantasma', 'Fantasminha', 'Atravessa paredes e fila.', 'Antes da minha ação principal, posso trocar de lugar com qualquer atleta até 6 espaços à minha frente. Se fizer, não rolo.'],
-    ['pirilampo', 'Pirilampo', 'Acende de alegria com a desgraça alheia.', 'Sempre que outro atleta cair, eu movo 2.'],
-    ['sapo', 'Rei Sapo', 'Coaxa de inveja quando alguém tira 6.', 'Quando outro atleta rolar 6 na ação principal, eu movo 1.'],
-    ['sorte', 'Dona Sorte', 'Trevo no bolso, ferradura no sapato.', 'Posso rerolar minha ação principal uma vez por turno.'],
+    ['pirilampo', 'Pirilampo', 'Acende de alegria com a desgraça alheia.', 'Quando eu ultrapasso alguém, ofusco ele com minha luz: -2 na próxima ação.'],
+    ['sapo', 'Rei Sapo', 'Coaxa de inveja quando alguém tira 6.', 'Quando outro atleta rolar 6, minha língua o segura: ele move só 4, e eu movo 1.'],
+    ['sorte', 'Dona Sorte', 'Trevo no bolso, ferradura no sapato.', 'Posso rerolar minha ação principal uma vez por turno. Quem me ultrapassar rola um dado: com 1 ou 2, cai de azar.'],
     ['duende', 'Duende Trapaceiro', 'Troca dados como quem troca figurinhas.', 'Uma vez por corrida, quando outro atleta rolar 5 ou 6, posso transformar o dado em 1.'],
-    ['robo', 'Robô Calculista', 'Confia em números, não em sorte.', 'Antes da minha ação principal, posso mover 3 em vez de rolar.'],
-    ['dragao', 'Dragãozinho Guloso', 'Come primeiro, pede desculpa depois.', 'Quando eu paro num espaço com exatamente um outro atleta, ele move -5.'],
-    ['bailarina', 'Bailarina de Nuvem', 'Gira sempre que tem o palco só para ela.', 'Depois da minha ação principal, se eu estiver sozinha no espaço, movo 1.'],
-    ['estrela', 'Estrela-do-Mar', 'Coleciona aplausos de quem fica para trás.', 'Se eu ultrapassar 3 ou mais atletas numa ação principal, ganho 1 ponto.'],
-    ['coelho', 'Coelho Apressado', 'Rola dois, usa o melhor, reclama do outro.', 'Na ação principal, rolo dois dados e escolho um.'],
-    ['urso', 'Urso Dorminhoco', 'Chegou cedo, mas ainda está de pijama.', 'Começo a corrida 5 espaços à frente, mas caído.'],
-    ['pinguim', 'Pinguim Escorregadio', 'Cair é só um jeito de deslizar.', 'Eu nunca caio. Quando eu cairia, deslizo 2 espaços.'],
+    ['robo', 'Robô Calculista', 'Confia em números, não em sorte.', 'Antes da minha ação principal, posso mover 4 em vez de rolar. Quem estiver no espaço onde eu parar leva um choque: -1 na próxima ação.'],
+    ['dragao', 'Dragãozinho Guloso', 'Come primeiro, pede desculpa depois.', 'Quando eu paro num espaço com exatamente um outro atleta, dou uma mordida: ele move -5.'],
+    ['bailarina', 'Bailarina de Nuvem', 'Gira sempre que tem o palco só para ela.', 'Quem eu ultrapassar fica tonto com meu giro: -1 na próxima ação. Depois da minha ação principal, se eu estiver sozinha, movo 1.'],
+    ['estrela', 'Estrela-do-Mar', 'Coleciona aplausos de quem fica para trás.', 'Quando eu ultrapasso alguém que tem pontos extras, roubo 1 ponto dele (uma vez por turno).'],
+    ['coelho', 'Coelho Apressado', 'Rola dois, usa o melhor, reclama do outro.', 'Na ação principal, rolo dois dados e escolho um. Quem eu ultrapassar recebe -1 na próxima ação.'],
+    ['urso', 'Urso Dorminhoco', 'Chegou cedo, mas ainda está de pijama.', 'Começo a corrida 5 espaços à frente, mas caído. Quem me ultrapassar me acorda bravo: ele move -2.'],
+    ['pinguim', 'Pinguim Escorregadio', 'Cair é só um jeito de deslizar.', 'Eu nunca caio: quando eu cairia, deslizo 2 espaços, e quem eu ultrapassar deslizando cai.'],
     ['mamute', 'Mamute Gigante', 'Onde ele pisa, ninguém fica.', 'Quando eu paro num espaço com outros atletas, cada um deles move -1.'],
-    ['polvo', 'Polvo Abraçador', 'Oito braços, zero noção de espaço.', 'Quando outro atleta para no meu espaço, ele recebe -2 na próxima ação principal.'],
-    ['fada', 'Fada Madrinha', 'Ajuda quem precisa, e cobra um pouquinho.', 'Antes da minha ação principal, eu movo 1. Se houver alguém atrás de mim, o último colocado também move 2.'],
-    ['cientista', 'Cientista Maluca', 'Vira o dado de cabeça para baixo. Literalmente.', 'Depois de rolar, posso trocar meu dado pelo lado oposto (7 menos o valor).'],
+    ['polvo', 'Polvo Abraçador', 'Oito braços, zero noção de espaço.', 'Quando outro atleta para no meu espaço, eu o abraço: -2 na próxima ação.'],
+    ['fada', 'Fada Madrinha', 'Ajuda quem precisa, e cobra um pouquinho.', 'Antes da minha ação principal, eu voo 1 casa e enfeitiço o líder (se não for eu): -2 na próxima ação dele.'],
+    ['cientista', 'Cientista Maluca', 'Vira o dado de cabeça para baixo. Literalmente.', 'Depois de rolar, posso virar meu dado para o lado oposto (7 menos o valor). Quem me ultrapassar pega uma poção: rola um dado e, com 1 ou 2, cai.'],
     ['ladrao', 'Ladrão de Sombras', 'Rouba o lugar de quem passa por ele.', 'Uma vez por corrida, quando um atleta me ultrapassa, posso trocar de lugar com ele.'],
-    ['tamandua', 'Tamanduá Sabido', 'Sente o cheiro da chegada de longe.', 'Se eu estiver a 6 espaços ou menos da chegada, ganho +2 na ação principal.'],
-    ['abelha', 'Abelha Operária', 'Trabalha em toda casa que encontra.', 'Quando eu paro num espaço especial (estrela, seta, pedra, lama, portal ou baú), ganho 1 ponto.'],
-    ['camaleao', 'Camaleão', 'Imita qualquer um, até o dado.', 'Antes da minha ação principal, posso usar o último valor rolado na corrida +1 em vez de rolar.'],
+    ['tamandua', 'Tamanduá Sabido', 'Sente o cheiro da chegada de longe.', 'Se eu estiver a 6 espaços ou menos da chegada, ganho +2 na ação principal. Quem eu ultrapassar leva uma lambida: move -1.'],
+    ['abelha', 'Abelha Operária', 'Trabalha em toda casa que encontra.', 'Quando eu paro num espaço especial, ganho 1 ponto. Quem me ultrapassar leva uma picada: move -2.'],
+    ['camaleao', 'Camaleão', 'Imita qualquer um, até o dado.', 'Antes da minha ação principal, posso usar o último dado da corrida em vez de rolar. Quando alguém me ultrapassa, minha língua o puxa: ele move -1 e eu movo 1.'],
     ['trovao', 'Trovão', 'Quando tira 3, o céu desaba.', 'Quando eu rolar 3, todos os outros atletas a até 2 espaços de mim caem.'],
-    ['caracol', 'Caracol Paciente', 'Junta conchas para um dia de glória.', 'Quando eu rolar 1, 2 ou 3, ganho uma concha. Antes da ação principal, posso gastar todas: +2 por concha.'],
-    ['pipoqueiro', 'Pipoqueiro', 'Quando esquenta, estoura.', 'Quando eu rolar 3, depois de mover eu rolo de novo e movo esse valor também.'],
+    ['caracol', 'Caracol Paciente', 'Junta conchas para um dia de glória.', 'Quando eu rolar 1, 2 ou 3, ganho uma concha; antes da ação posso gastar todas (+2 cada). Quem me ultrapassar escorrega na gosma: -1 na próxima ação.'],
+    ['pipoqueiro', 'Pipoqueiro', 'Quando esquenta, estoura.', 'Quando eu rolar 3, rolo de novo e movo esse valor também. Quem estiver no espaço onde eu parar leva pipoca na cara: move -1.'],
     ['hipopotamo', 'Hipopótamo Pançudo', 'Tão grande que não cabe mais ninguém.', 'Ninguém pode ficar no meu espaço (fora o Início). Quem pararia nele fica no espaço logo atrás de mim.'],
-    ['capivara', 'Capivara Zen', 'Nada a tira do sério. Nem do lugar.', 'Poderes de outros atletas não podem me mover para trás.']
+    ['capivara', 'Capivara Zen', 'Nada a tira do sério. Nem do lugar.', 'Poderes dos outros não me movem para trás. Quem me ultrapassar fica relaxado demais: -1 na próxima ação.']
   ].map(([id, nome, lema, poder], i) => ({ id, nome, lema, poder, i }));
   const BY = Object.fromEntries(ATLETAS.map(a => [a.id, a]));
 
@@ -247,6 +247,25 @@
       case 'main': return mainMove(G, e);
       case 'move': return move(G, e);
       case 'swap': return swap(G, e);
+      case 'fadalider': {
+        const tr = onTrack(G).filter(i => i !== e.r); if (!tr.length) return;
+        const top = Math.max(...tr.map(i => G.rs[i].pos)); if (top <= m.pos) return;
+        const i = tr.find(j => G.rs[j].pos === top);
+        front(G, [{ t: 'pen', r: i, n: 2, p: e.r, m: `Fada Madrinha enfeitiça o líder ${BY[G.rs[i].id].nome}: -2 na próxima ação.` }]); return;
+      }
+      case 'pen': if (m.done) return; m.st.pen = (m.st.pen || 0) + e.n; log(G, e.m); if (e.p != null) nota(G, e.p, 'poder', e.m); return;
+      case 'roubo': {
+        if (G.t.roubou) return; const alvo = G.ps[G.rs[e.de].o], eu = G.ps[m.o];
+        if (alvo === eu || (alvo.bronze || 0) <= 0) return;
+        G.t.roubou = true; alvo.bronze--; eu.bronze++; item(G, m.o, 'poder', 1, 'roubo');
+        const txt = `Estrela-do-Mar rouba 1 ponto de ${alvo.nome}!`; log(G, txt); nota(G, e.r, 'poder', txt); return;
+      }
+      case 'azar': {
+        if (m.done) return; const v = d6(); ev(G, { k: 'roll', r: e.r, v: [v] });
+        const txt = `${BY[m.id].nome} rola contra a ${e.quem}: ${v}${v <= 2 ? ', e cai!' : ', escapou.'}`;
+        log(G, txt); nota(G, e.p, 'poder', txt);
+        if (v <= 2) front(G, [{ t: 'fall', r: e.r }]); return;
+      }
       case 'tele': {
         if (m.done) return; const from = m.pos; let to = e.to;
         const H = G.rs.find((x, i) => i !== e.r && x.id === 'hipopotamo' && !x.done && x.pos === to && to !== 0); if (H) to = Math.max(0, to - 1);
@@ -286,8 +305,8 @@
         break;
       }
       case 'ima': {
-        const alvo = outros.filter(i => G.rs[i].pos !== m.pos && Math.abs(G.rs[i].pos - m.pos) <= 3);
-        if (alvo.length) { fx.push({ t: 'log', p: r, m: 'Ímã Carente puxa todo mundo que está perto!' }); alvo.forEach(i => fx.push({ t: 'move', r: i, n: G.rs[i].pos > m.pos ? -1 : 1, src: r })); }
+        const alvo = outros.filter(i => G.rs[i].pos > m.pos && G.rs[i].pos - m.pos <= 3);
+        if (alvo.length) { fx.push({ t: 'log', p: r, m: 'Ímã Carente puxa para trás quem está logo à frente!' }); alvo.forEach(i => fx.push({ t: 'move', r: i, n: -1, src: r })); }
         break;
       }
       case 'fantasma': {
@@ -301,20 +320,15 @@
         break;
       }
       case 'fada': {
-        const atras = outros.filter(i => G.rs[i].pos < m.pos);
-        if (atras.length) {
-          const lo = Math.min(...atras.map(i => G.rs[i].pos));
-          const i = atras.find(j => G.rs[j].pos === lo);
-          fx.push({ t: 'log', p: r, m: `Fada Madrinha ajuda ${BY[G.rs[i].id].nome}, que está em último: +2.` }, { t: 'move', r: i, n: 2, src: r });
-        }
         fx.push({ t: 'log', p: r, m: 'Fada Madrinha voa 1 casa.' }, { t: 'move', r, n: 1, src: r });
+        fx.push({ t: 'fadalider', r });
         break;
       }
       case 'robo':
-        fx.push({ t: 'ask', seat: m.o, text: 'Robô Calculista: mover 3 sem rolar?', opts: [{ label: 'Mover 3', fx: [{ t: 'set', k: 'fixed', v: 3 }] }, { label: 'Rolar o dado', fx: [] }] });
+        fx.push({ t: 'ask', seat: m.o, text: 'Robô Calculista: mover 4 sem rolar?', opts: [{ label: 'Mover 4', fx: [{ t: 'set', k: 'fixed', v: 4 }] }, { label: 'Rolar o dado', fx: [] }] });
         break;
       case 'camaleao':
-        if (G.lastRoll) fx.push({ t: 'ask', seat: m.o, text: `Camaleão: copiar o último dado (${G.lastRoll}) e mover ${G.lastRoll + 1}?`, opts: [{ label: `Mover ${G.lastRoll + 1}`, fx: [{ t: 'set', k: 'fixed', v: G.lastRoll + 1 }] }, { label: 'Rolar o dado', fx: [] }] });
+        if (G.lastRoll) fx.push({ t: 'ask', seat: m.o, text: `Camaleão: copiar o último dado (${G.lastRoll})?`, opts: [{ label: `Mover ${G.lastRoll}`, fx: [{ t: 'set', k: 'fixed', v: G.lastRoll }] }, { label: 'Rolar o dado', fx: [] }] });
         break;
       case 'caracol':
         if (m.st.shells) fx.push({ t: 'ask', seat: m.o, text: `Caracol: gastar ${m.st.shells} concha(s) para +${2 * m.st.shells}?`, opts: [{ label: `Gastar (+${2 * m.st.shells})`, fx: [{ t: 'spend', r }] }, { label: 'Guardar', fx: [] }] });
@@ -360,7 +374,7 @@
         if (me.id === 'pipoqueiro' && v === 3) { G.t.pop = true; continue; }
       } else {
         if (me.done) continue;
-        if (me.id === 'sapo' && v === 6) { front(G, [{ t: 'log', p: h, m: 'Rei Sapo coaxa de inveja do 6 e anda 1.' }, { t: 'move', r: h, n: 1, src: h }, cont(v)]); return; }
+        if (me.id === 'sapo' && v === 6) { front(G, [{ t: 'log', p: h, m: `A língua do Rei Sapo segura ${BY[m.id].nome}: o 6 vira 4, e o Sapo anda 1.` }, { t: 'move', r: h, n: 1, src: h }, cont(4)]); return; }
         if (me.id === 'duende' && !me.st.used && v >= 5) { front(G, [{ t: 'ask', seat: me.o, text: `Duende Trapaceiro: transformar o ${v} de ${nomeR(G, r)} em 1? (uma vez por corrida)`, opts: [{ label: 'Trocar para 1', fx: [{ t: 'used', r: h }, { t: 'log', p: h, m: 'O Duende trocou o dado para 1!' }, cont(1)] }, { label: 'Deixar', fx: [cont(v)] }] }]); return; }
       }
     }
@@ -378,6 +392,7 @@
       if (x.id === 'lesma' && i !== r && x.pos === m.pos && m.pos !== 0) { n -= 2; notas.push('-2 Lesma'); }
     });
     if (m.st.lama) { n -= 1; m.st.lama = false; notas.push('-1 lama'); }
+    if (m.st.pen) { n -= m.st.pen; notas.push(`-${m.st.pen} atrapalhado`); m.st.pen = 0; }
     if (m.st.grud) { n -= 2; m.st.grud = false; notas.push('-2 abraço do Polvo'); }
     if (m.id === 'balao' && G.t.alonelast) { n += 3; notas.push('+3 Balão'); }
     if (m.id === 'tamandua' && FIN - m.pos <= 6) { n += 2; notas.push('+2 Tamanduá'); }
@@ -409,13 +424,38 @@
     }
     const fx = [];
     if (passed.length) {
-      if (m.id === 'martelo') passed.forEach(i => fx.push({ t: 'log', p: r, m: `Martelinho dá uma marretada em ${BY[G.rs[i].id].nome}: -1.` }, { t: 'move', r: i, n: -1, src: r }));
+      const nm = BY[m.id].nome, nmP = i => BY[G.rs[i].id].nome;
+      const pen = (i, n, txt) => fx.push({ t: 'pen', r: i, n, p: r, m: txt });
+      G.t.hit = G.t.hit || {};
+      const uma = (a, b) => { const k = a + '>' + b; if (G.t.hit[k]) return false; G.t.hit[k] = 1; return true; };
+      passed.filter(i => uma(r, i)).forEach(i => {
+        if (m.id === 'martelo') fx.push({ t: 'log', p: r, m: `Martelinho dá uma marretada em ${nmP(i)}: -1.` }, { t: 'move', r: i, n: -1, src: r });
+        if (m.id === 'cometinha' && G.t.cometa && e.main) fx.push({ t: 'log', p: r, m: `O rastro do Cometinha derruba ${nmP(i)}!` }, { t: 'fall', r: i });
+        if (m.id === 'tartaruga') pen(i, 1, `Tartaruga Turbo joga poeira em ${nmP(i)}: -1 na próxima ação.`);
+        if (m.id === 'balao') pen(i, 2, `Balão assusta ${nmP(i)}: -2 na próxima ação.`);
+        if (m.id === 'saltimbanco' && e.main) pen(i, 1, `Saltimbanco pula na cabeça de ${nmP(i)}: -1 na próxima ação.`);
+        if (m.id === 'pirilampo') pen(i, 2, `Pirilampo ofusca ${nmP(i)}: -2 na próxima ação.`);
+        if (m.id === 'bailarina') pen(i, 1, `Bailarina deixa ${nmP(i)} tonto: -1 na próxima ação.`);
+        if (m.id === 'coelho') pen(i, 1, `Coelho Apressado atrapalha ${nmP(i)}: -1 na próxima ação.`);
+        if (m.id === 'tamandua') fx.push({ t: 'log', p: r, m: `Tamanduá dá uma lambida em ${nmP(i)}: -1.` }, { t: 'move', r: i, n: -1, src: r });
+        if (m.id === 'pinguim' && e.src === 'desliza') fx.push({ t: 'log', p: r, m: `Pinguim desliza por cima de ${nmP(i)}, que cai!` }, { t: 'fall', r: i });
+        if (m.id === 'estrela') fx.push({ t: 'roubo', r, de: i });
+      });
       if (m.id === 'saltimbanco' && e.main) G.t.salt = Math.min(3, G.t.salt + passed.length);
-      if (m.id === 'estrela' && e.main && passed.length >= 3) fx.push({ t: 'bronze', r, why: '(Estrela-do-Mar ultrapassou 3+)' });
-      passed.forEach(i => {
-        const p = G.rs[i];
-        if (p.id === 'melado') fx.push({ t: 'log', p: i, m: `${BY[m.id].nome} grudou no melado: -1.` }, { t: 'move', r, n: -1, src: i });
+      passed.filter(i => uma(i, r)).forEach(i => {
+        const p = G.rs[i], np = BY[p.id].nome;
+        const penM = (n, txt) => fx.push({ t: 'pen', r, n, p: i, m: txt });
+        if (p.id === 'melado') fx.push({ t: 'log', p: i, m: `${nm} grudou no melado: -1.` }, { t: 'move', r, n: -1, src: i });
         if (p.id === 'ladrao' && !p.st.used && !m.done) fx.push({ t: 'ask', seat: p.o, text: `Ladrão de Sombras: trocar de lugar com ${nomeR(G, r)}? (uma vez por corrida)`, opts: [{ label: 'Roubar o lugar', fx: [{ t: 'used', r: i }, { t: 'swap', a: i, b: r }] }, { label: 'Deixar passar', fx: [] }] });
+        if (p.id === 'coruja') penM(1, `Coruja Vidente bica ${nm}: -1 na próxima ação.`);
+        if (p.id === 'faisca') penM(2, `Treinadora Faísca grita com ${nm}: -2 na próxima ação.`);
+        if (p.id === 'caracol') penM(1, `${nm} escorrega na gosma do Caracol: -1 na próxima ação.`);
+        if (p.id === 'capivara') penM(1, `${nm} relaxa demais perto da Capivara: -1 na próxima ação.`);
+        if (p.id === 'urso') fx.push({ t: 'log', p: i, m: `O Urso acorda bravo com ${nm}: -2.` }, { t: 'move', r, n: -2, src: i });
+        if (p.id === 'abelha') fx.push({ t: 'log', p: i, m: `A Abelha pica ${nm}: -2.` }, { t: 'move', r, n: -2, src: i });
+        if (p.id === 'camaleao') fx.push({ t: 'log', p: i, m: `A língua do Camaleão puxa ${nm}: -1, e o Camaleão anda 1.` }, { t: 'move', r, n: -1, src: i }, { t: 'move', r: i, n: 1, src: i });
+        if (p.id === 'sorte') fx.push({ t: 'azar', r, p: i, quem: 'Dona Sorte', oque: 'azar' });
+        if (p.id === 'cientista') fx.push({ t: 'azar', r, p: i, quem: 'Cientista Maluca', oque: 'poção' });
       });
     }
     if (!m.done) fx.push({ t: 'stop', r, at: m.pos });
@@ -456,6 +496,8 @@
     if (at !== 0 && outros.length) {
       if (m.id === 'bruxa') { fx.push({ t: 'log', p: r, m: 'Bruxa do Brejo faz todo mundo da casa cair!' }); outros.forEach(i => fx.push({ t: 'fall', r: i })); }
       if (m.id === 'mamute') { fx.push({ t: 'log', p: r, m: 'O Mamute pisou forte: quem estava na casa volta 1.' }); outros.forEach(i => fx.push({ t: 'move', r: i, n: -1, src: r })); }
+      if (m.id === 'robo') outros.forEach(i => fx.push({ t: 'pen', r: i, n: 1, p: r, m: `Robô dá um choque em ${BY[G.rs[i].id].nome}: -1 na próxima ação.` }));
+      if (m.id === 'pipoqueiro') outros.forEach(i => fx.push({ t: 'log', p: r, m: `Pipoca na cara de ${BY[G.rs[i].id].nome}: -1.` }, { t: 'move', r: i, n: -1, src: r }));
       if (m.id === 'dragao' && outros.length === 1) fx.push({ t: 'log', p: r, m: 'Dragãozinho dá uma mordida: -5!' }, { t: 'move', r: outros[0], n: -5, src: r });
       outros.forEach(i => { if (G.rs[i].id === 'polvo' && m.id !== 'polvo') { m.st.grud = true; fx.push({ t: 'log', p: i, m: `Polvo abraça ${BY[m.id].nome}: -2 na próxima ação.` }); } });
     }
@@ -467,12 +509,11 @@
   function fall(G, e) {
     const r = e.r, m = G.rs[r];
     if (m.done) return;
-    if (m.id === 'pinguim') { log(G, 'Pinguim Escorregadio desliza em vez de cair!'); nota(G, r, 'poder', 'Pinguim desliza 2 em vez de cair!'); front(G, [{ t: 'move', r, n: 2, src: r }]); return; }
+    if (m.id === 'pinguim') { log(G, 'Pinguim Escorregadio desliza em vez de cair!'); nota(G, r, 'poder', 'Pinguim desliza 2 em vez de cair!'); front(G, [{ t: 'move', r, n: 2, src: 'desliza' }]); return; }
     if (m.fallen) return;
     m.fallen = true; ev(G, { k: 'fall', r }); nota(G, r, 'queda', `${BY[m.id].nome} caiu e perde a próxima ação.`);
     log(G, `${nomeR(G, r)} caiu!`, 'fall');
     const fx = [];
-    onTrack(G).forEach(i => { if (i !== r && G.rs[i].id === 'pirilampo') fx.push({ t: 'log', p: i, m: 'Pirilampo brilha com a queda e anda 2.' }, { t: 'move', r: i, n: 2, src: i }); });
     front(G, fx);
   }
 

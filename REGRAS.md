@@ -19,7 +19,9 @@ Jogo de corrida caótica para **2 a 8 jogadores**. Cada jogador recruta 4 atleta
 ## Poderes
 - Cada atleta tem um poder. "Posso" = opcional; senão é obrigatório.
 - Poderes ativam até no turno dos outros. Ordem: quem está agindo, depois os demais na ordem dos turnos.
-- Loop infinito roda uma vez e para.
+- Todo atleta atrapalha os outros: ao ultrapassar, ao ser ultrapassado ou ao parar no mesmo espaço.
+- "-N na próxima ação": a próxima rolagem principal desse atleta perde N casas.
+- Cada poder de ultrapassagem atinge o mesmo atleta no máximo uma vez por turno; loop infinito para sozinho.
 
 ## Termos
 - **Ultrapassar:** começar o movimento atrás de alguém e terminar à frente.
@@ -45,40 +47,40 @@ Jogo de corrida caótica para **2 a 8 jogadores**. Cada jogador recruta 4 atleta
 Mais 1 ponto por estrela ou poder que dê pontos. Empate: comemorem juntos.
 
 ## Os 37 atletas
-- **Cometinha** — Quando eu rolar 6, posso mover 12 no lugar. Se fizer, eu caio no fim do movimento.
-- **Tartaruga Turbo** — Quando eu rolar 1 ou 2, movo 5 no lugar.
+- **Cometinha** — Quando eu rolar 6, posso mover 12. Se fizer, quem eu ultrapassar cai, e eu também caio no fim.
+- **Tartaruga Turbo** — Quando eu rolar 1 ou 2, movo 5 no lugar. Quem eu ultrapassar leva poeira: -1 na próxima ação.
 - **Bruxa do Brejo** — Quando eu paro num espaço com outros atletas, todos eles caem.
-- **Poça de Melado** — Quando um atleta me ultrapassa, ele move -1.
-- **Martelinho** — Quando eu ultrapasso um atleta, ele move -1.
-- **Vento Norte** — Antes da minha ação principal, posso fazer o atleta na liderança mover -2.
-- **Coruja Vidente** — No começo da corrida, posso prever o vencedor. Se acertar, ganho 2 pontos no fim.
-- **Balão Sonolento** — Se eu estiver sozinho em último no começo do meu turno, ganho +3 na ação principal.
-- **Treinadora Faísca** — Todo atleta que rolar estando no meu espaço (eu incluída) ganha +1 na ação principal.
-- **Ímã Carente** — Antes da minha ação principal, todo atleta a até 3 espaços de mim move 1 em minha direção.
-- **Saltimbanco** — Na ação principal, para cada atleta que eu ultrapassar, movo +1 depois (máximo +3).
+- **Poça de Melado** — Quando um atleta me ultrapassa, ele gruda e move -1.
+- **Martelinho** — Quando eu ultrapasso um atleta, dou uma marretada: ele move -1.
+- **Vento Norte** — Antes da minha ação principal, posso soprar o líder: ele move -2.
+- **Coruja Vidente** — No começo da corrida, posso prever o vencedor (acertou: +2 pontos). Quem me ultrapassar leva uma bicada: -1 na próxima ação.
+- **Balão Sonolento** — Se eu estiver sozinho em último, ganho +3 na ação principal. Quem eu ultrapassar leva um susto: -2 na próxima ação.
+- **Treinadora Faísca** — Quando alguém me ultrapassa, eu grito com ele: -2 na próxima ação dele.
+- **Ímã Carente** — Antes da minha ação principal, todo atleta até 3 espaços à minha frente é puxado 1 para trás.
+- **Saltimbanco** — Na ação principal, pulo na cabeça de quem eu ultrapassar: movo +1 por atleta (máximo +3) e cada um recebe -1 na próxima ação.
 - **Lesma Pegajosa** — Outros atletas que rolarem no meu espaço recebem -2 na ação principal.
 - **Fantasminha** — Antes da minha ação principal, posso trocar de lugar com qualquer atleta até 6 espaços à minha frente. Se fizer, não rolo.
-- **Pirilampo** — Sempre que outro atleta cair, eu movo 2.
-- **Rei Sapo** — Quando outro atleta rolar 6 na ação principal, eu movo 1.
-- **Dona Sorte** — Posso rerolar minha ação principal uma vez por turno.
+- **Pirilampo** — Quando eu ultrapasso alguém, ofusco ele com minha luz: -2 na próxima ação.
+- **Rei Sapo** — Quando outro atleta rolar 6, minha língua o segura: ele move só 4, e eu movo 1.
+- **Dona Sorte** — Posso rerolar minha ação principal uma vez por turno. Quem me ultrapassar rola um dado: com 1 ou 2, cai de azar.
 - **Duende Trapaceiro** — Uma vez por corrida, quando outro atleta rolar 5 ou 6, posso transformar o dado em 1.
-- **Robô Calculista** — Antes da minha ação principal, posso mover 3 em vez de rolar.
-- **Dragãozinho Guloso** — Quando eu paro num espaço com exatamente um outro atleta, ele move -5.
-- **Bailarina de Nuvem** — Depois da minha ação principal, se eu estiver sozinha no espaço, movo 1.
-- **Estrela-do-Mar** — Se eu ultrapassar 3 ou mais atletas numa ação principal, ganho 1 ponto.
-- **Coelho Apressado** — Na ação principal, rolo dois dados e escolho um.
-- **Urso Dorminhoco** — Começo a corrida 5 espaços à frente, mas caído.
-- **Pinguim Escorregadio** — Eu nunca caio. Quando eu cairia, deslizo 2 espaços.
+- **Robô Calculista** — Antes da minha ação principal, posso mover 4 em vez de rolar. Quem estiver no espaço onde eu parar leva um choque: -1 na próxima ação.
+- **Dragãozinho Guloso** — Quando eu paro num espaço com exatamente um outro atleta, dou uma mordida: ele move -5.
+- **Bailarina de Nuvem** — Quem eu ultrapassar fica tonto com meu giro: -1 na próxima ação. Depois da minha ação principal, se eu estiver sozinha, movo 1.
+- **Estrela-do-Mar** — Quando eu ultrapasso alguém que tem pontos extras, roubo 1 ponto dele (uma vez por turno).
+- **Coelho Apressado** — Na ação principal, rolo dois dados e escolho um. Quem eu ultrapassar recebe -1 na próxima ação.
+- **Urso Dorminhoco** — Começo a corrida 5 espaços à frente, mas caído. Quem me ultrapassar me acorda bravo: ele move -2.
+- **Pinguim Escorregadio** — Eu nunca caio: quando eu cairia, deslizo 2 espaços, e quem eu ultrapassar deslizando cai.
 - **Mamute Gigante** — Quando eu paro num espaço com outros atletas, cada um deles move -1.
-- **Polvo Abraçador** — Quando outro atleta para no meu espaço, ele recebe -2 na próxima ação principal.
-- **Fada Madrinha** — Antes da minha ação principal, eu movo 1. Se houver alguém atrás de mim, o último colocado também move 2.
-- **Cientista Maluca** — Depois de rolar, posso trocar meu dado pelo lado oposto (7 menos o valor).
+- **Polvo Abraçador** — Quando outro atleta para no meu espaço, eu o abraço: -2 na próxima ação.
+- **Fada Madrinha** — Antes da minha ação principal, eu voo 1 casa e enfeitiço o líder (se não for eu): -2 na próxima ação dele.
+- **Cientista Maluca** — Depois de rolar, posso virar meu dado para o lado oposto (7 menos o valor). Quem me ultrapassar pega uma poção: rola um dado e, com 1 ou 2, cai.
 - **Ladrão de Sombras** — Uma vez por corrida, quando um atleta me ultrapassa, posso trocar de lugar com ele.
-- **Tamanduá Sabido** — Se eu estiver a 6 espaços ou menos da chegada, ganho +2 na ação principal.
-- **Abelha Operária** — Quando eu paro num espaço especial (estrela, seta, pedra, lama, portal ou baú), ganho 1 ponto.
-- **Camaleão** — Antes da minha ação principal, posso usar o último valor rolado na corrida +1 em vez de rolar.
+- **Tamanduá Sabido** — Se eu estiver a 6 espaços ou menos da chegada, ganho +2 na ação principal. Quem eu ultrapassar leva uma lambida: move -1.
+- **Abelha Operária** — Quando eu paro num espaço especial, ganho 1 ponto. Quem me ultrapassar leva uma picada: move -2.
+- **Camaleão** — Antes da minha ação principal, posso usar o último dado da corrida em vez de rolar. Quando alguém me ultrapassa, minha língua o puxa: ele move -1 e eu movo 1.
 - **Trovão** — Quando eu rolar 3, todos os outros atletas a até 2 espaços de mim caem.
-- **Caracol Paciente** — Quando eu rolar 1, 2 ou 3, ganho uma concha. Antes da ação principal, posso gastar todas: +2 por concha.
-- **Pipoqueiro** — Quando eu rolar 3, depois de mover eu rolo de novo e movo esse valor também.
+- **Caracol Paciente** — Quando eu rolar 1, 2 ou 3, ganho uma concha; antes da ação posso gastar todas (+2 cada). Quem me ultrapassar escorrega na gosma: -1 na próxima ação.
+- **Pipoqueiro** — Quando eu rolar 3, rolo de novo e movo esse valor também. Quem estiver no espaço onde eu parar leva pipoca na cara: move -1.
 - **Hipopótamo Pançudo** — Ninguém pode ficar no meu espaço (fora o Início). Quem pararia nele fica no espaço logo atrás de mim.
-- **Capivara Zen** — Poderes de outros atletas não podem me mover para trás.
+- **Capivara Zen** — Poderes dos outros não me movem para trás. Quem me ultrapassar fica relaxado demais: -1 na próxima ação.

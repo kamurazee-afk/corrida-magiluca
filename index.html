@@ -202,7 +202,9 @@ button.card:hover{transform:translateY(-2px)}
       <section><h3>Poderes</h3><ul>
         <li>Todo atleta tem um poder. Se o texto diz <b>posso</b>, é opcional; senão, é obrigatório.</li>
         <li>Poderes podem se ativar no turno dos outros. O jogo resolve um de cada vez, em ordem: primeiro quem está agindo, depois os demais na ordem dos turnos.</li>
-        <li>Se poderes entrarem em loop infinito, o loop roda uma vez e para.</li>
+        <li>Todo atleta atrapalha os outros de algum jeito: ao ultrapassar, ao ser ultrapassado ou ao parar no mesmo espaço.</li>
+        <li><b>-N na próxima ação:</b> a próxima rolagem principal desse atleta perde N casas (nunca menos que 0).</li>
+        <li>Cada poder de ultrapassagem atinge o mesmo atleta no máximo uma vez por turno, e um loop infinito para sozinho.</li>
       </ul></section>
       <section><h3>Termos</h3><ul>
         <li><b>Ultrapassar:</b> começar um movimento atrás de alguém e terminar à frente dele.</li>
@@ -228,12 +230,12 @@ button.card:hover{transform:translateY(-2px)}
   </div></section>
 </main>
 <div id="toasts" aria-live="polite"></div>
-<footer class="band note" style="text-align:center;padding-block:16px">Corrida Mágiluca · versão 5 (3D)</footer>
+<footer class="band note" style="text-align:center;padding-block:16px">Corrida Mágiluca · versão 6 (3D)</footer>
 
-<script src="vendor/peerjs.min.js?v=5"></script>
-<script src="vendor/three.min.js?v=5"></script>
-<script src="board3d.js?v=5"></script>
-<script src="engine.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="vendor/peerjs.min.js?v=6"></script>
+<script src="vendor/three.min.js?v=6"></script>
+<script src="board3d.js?v=6"></script>
+<script src="engine.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
