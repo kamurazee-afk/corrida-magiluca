@@ -115,16 +115,16 @@
     const sol = new T.DirectionalLight('#fff1d6', 1.6);
     sol.position.set(-8, 16, 10); sol.castShadow = true;
     sol.shadow.mapSize.set(1024, 1024);
-    Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50 });
+    Object.assign(sol.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 60 });
     scene.add(sol);
 
     // ilha
-    const ilha = new T.Mesh(new T.CylinderGeometry(15, 13, 1.2, 48), new T.MeshStandardMaterial({ color: '#4a2259', roughness: .9 }));
+    const ilha = new T.Mesh(new T.CylinderGeometry(19, 16, 1.2, 48), new T.MeshStandardMaterial({ color: '#4a2259', roughness: .9 }));
     ilha.position.y = -.65; ilha.receiveShadow = true; scene.add(ilha);
     // decoração: cogumelos e lanternas
     const deco = new T.Group(); scene.add(deco);
     for (let k = 0; k < 22; k++) {
-      const a = k / 22 * Math.PI * 2 + (k % 3) * .2, r = 11.8 + (k % 4) * .6;
+      const a = k / 22 * Math.PI * 2 + (k % 3) * .2, r = 14.5 + (k % 4) * .7;
       const x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (k % 2) {
         const p = new T.Mesh(new T.CylinderGeometry(.12, .16, .6, 10), new T.MeshStandardMaterial({ color: '#fff3dc' })); p.position.set(x, .3, z); p.castShadow = true;
@@ -177,7 +177,7 @@
             const cor = esp.k === 'portal' ? '#9b8cff' : '#c9c0ff';
             const anel = new T.Mesh(new T.TorusGeometry(.5, .08, 12, 32), new T.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: .5 }));
             anel.position.set(v.x, .62, v.z - .55); tab.add(anel);
-            if (esp.k === 'portal') { const disco = new T.Mesh(new T.CircleGeometry(.44, 32), new T.MeshBasicMaterial({ color: '#2b1236', side: T.DoubleSide })); disco.position.copy(anel.position); disco.userData.pulsa = true; tab.add(disco); const lbl = new T.Mesh(new T.PlaneGeometry(.55, .55), new T.MeshBasicMaterial({ map: texRotulo('→' + esp.to, '#9b8cff'), transparent: true })); lbl.rotation.x = -Math.PI / 2; lbl.position.set(v.x + .55, .02, v.z + .5); tab.add(lbl); }
+            if (esp.k === 'portal') { const disco = new T.Mesh(new T.CircleGeometry(.44, 32), new T.MeshBasicMaterial({ color: '#2b1236', side: T.DoubleSide })); disco.position.copy(anel.position); disco.userData.pulsa = true; tab.add(disco); const lbl = new T.Mesh(new T.PlaneGeometry(.55, .55), new T.MeshBasicMaterial({ map: texRotulo('?', '#9b8cff'), transparent: true })); lbl.rotation.x = -Math.PI / 2; lbl.position.set(v.x + .55, .02, v.z + .5); tab.add(lbl); }
             anel.userData.gira2 = true;
           }
           if (esp.k === 'bau') {
@@ -214,12 +214,13 @@
       const R = Math.ceil((CM.FIN + 1) / cols);
       const W = cols * S + 1.5, D = R * S * 1.12 + 1.5;
       const vfov = cam.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * cam.aspect);
-      const dist = Math.max((D * .78) / (2 * Math.tan(vfov / 2)), (W) / (2 * Math.tan(hfov / 2))) + 1;
+      pitch = cols < 8 ? 1.12 : .95;
+      const dist = Math.max((D * (cols < 8 ? 1.12 : .95)) / (2 * Math.tan(vfov / 2)), (W) / (2 * Math.tan(hfov / 2))) + 1.5;
       cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
       cam.lookAt(0, 0, .3);
     }
 
-    function layoutFor() { const w = container.clientWidth || 600, h = container.clientHeight || 400; return w / h < .95 ? 4 : 8; }
+    function layoutFor() { const w = container.clientWidth || 600, h = container.clientHeight || 400; return w / h < .95 ? 5 : 8; }
 
     function slots() {
       const by = {};

@@ -197,7 +197,7 @@ button.card:hover{transform:translateY(-2px)}
       <section><h3>Seu turno</h3><ul>
         <li>Role 1 dado e avance essa quantidade: é a <b>ação principal</b>.</li>
         <li>Os turnos seguem em ordem. Na 1ª corrida começa quem foi sorteado; depois, quem ficou em último na corrida anterior.</li>
-        <li>A corrida acaba na hora em que o 2º atleta cruza a chegada (casa 31).</li>
+        <li>A corrida acaba na hora em que o 2º atleta cruza a chegada (casa 40).</li>
       </ul></section>
       <section><h3>Poderes</h3><ul>
         <li>Todo atleta tem um poder. Se o texto diz <b>posso</b>, é opcional; senão, é obrigatório.</li>
@@ -216,7 +216,7 @@ button.card:hover{transform:translateY(-2px)}
       </ul></section>
       <section><h3>As trilhas e os obstáculos</h3><p>As corridas alternam: Calma, Doida, Calma, Doida. A Trilha Calma tem poucos obstáculos; a Doida é cheia deles:</p>
         <div class="legend" id="legend"></div>
-        <ul><li><b>Estrela:</b> ganha 1 ponto, que fica guardado na sua parte da mesa.</li><li><b>Seta:</b> avança ou volta o número indicado (conta como um movimento novo).</li><li><b>Pedra:</b> o atleta cai.</li><li><b>Lama:</b> -1 na próxima ação principal.</li><li><b>Portal:</b> teletransporta para a saída do portal, mais à frente.</li><li><b>Baú surpresa:</b> rola 1 dado. 1 ou 2 é armadilha e você cai; 3 ou 4 está vazio; 5 ou 6 é tesouro e vale 1 ponto.</li></ul>
+        <ul><li><b>Estrela:</b> ganha 1 ponto, que fica guardado na sua parte da mesa.</li><li><b>Seta:</b> avança ou volta o número indicado (conta como um movimento novo).</li><li><b>Pedra:</b> o atleta cai.</li><li><b>Lama:</b> -1 na próxima ação principal.</li><li><b>Portal:</b> rola 1 dado. Se der par, vai 5 casas para frente; se der ímpar, volta 7 casas.</li><li><b>Baú surpresa:</b> rola 1 dado. 1 ou 2 é armadilha e você cai; 3 ou 4 está vazio; 5 ou 6 é tesouro e vale 1 ponto.</li></ul>
         <p>Sempre que algo acontece com o seu atleta, um aviso aparece na tela e os prêmios ficam na sua linha do placar.</p></section>
       <section><h3>Pontuação</h3><p>Corrida 1: 4 e 2 pontos. Corrida 2: 5 e 2. Corrida 3: 6 e 3. Corrida 4: 7 e 3. Mais 1 ponto por estrela ou poder que dê pontos.</p></section>
       <section><h3>Com 2 a 8 jogadores</h3><p>As regras são as mesmas para qualquer número de jogadores. Com 7 ou 8 a pista fica lotada e os poderes que dependem de dividir espaço brilham. Com 2 jogadores, cada corrida é um duelo direto.</p></section>
@@ -230,12 +230,12 @@ button.card:hover{transform:translateY(-2px)}
   </div></section>
 </main>
 <div id="toasts" aria-live="polite"></div>
-<footer class="band note" style="text-align:center;padding-block:16px">Corrida Mágiluca · versão 6 (3D)</footer>
+<footer class="band note" style="text-align:center;padding-block:16px">Corrida Mágiluca · versão 7 (3D)</footer>
 
-<script src="vendor/peerjs.min.js?v=6"></script>
-<script src="vendor/three.min.js?v=6"></script>
-<script src="board3d.js?v=6"></script>
-<script src="engine.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="vendor/peerjs.min.js?v=7"></script>
+<script src="vendor/three.min.js?v=7"></script>
+<script src="board3d.js?v=7"></script>
+<script src="engine.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

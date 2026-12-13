@@ -3,16 +3,17 @@
 (function (root) {
   'use strict';
 
-  const FIN = 31;               // casas 0..30, a chegada é a 31
+  const FIN = 40;               // casas 0..39, a chegada é a 40
   const PTS = [[4, 2], [5, 2], [6, 3], [7, 3]]; // ouro/prata por corrida
   const TRILHAS = ['calma', 'doida', 'calma', 'doida'];
   const ESPECIAIS = {
     doida: {
       3: { k: 'estrela' }, 5: { k: 'lama' }, 7: { k: 'seta', n: 3 }, 9: { k: 'bau' }, 10: { k: 'pedra' },
-      12: { k: 'portal', to: 20 }, 13: { k: 'estrela' }, 16: { k: 'seta', n: -4 }, 18: { k: 'lama' }, 19: { k: 'pedra' },
-      20: { k: 'saida' }, 22: { k: 'seta', n: 2 }, 24: { k: 'bau' }, 25: { k: 'estrela' }, 27: { k: 'pedra' }, 29: { k: 'lama' }
+      12: { k: 'portal' }, 14: { k: 'estrela' }, 16: { k: 'seta', n: -4 }, 18: { k: 'lama' }, 19: { k: 'pedra' },
+      22: { k: 'seta', n: 2 }, 24: { k: 'bau' }, 25: { k: 'estrela' }, 27: { k: 'pedra' }, 29: { k: 'lama' },
+      31: { k: 'portal' }, 33: { k: 'seta', n: -3 }, 35: { k: 'estrela' }, 36: { k: 'pedra' }, 38: { k: 'bau' }
     },
-    calma: { 6: { k: 'estrela' }, 11: { k: 'lama' }, 15: { k: 'bau' }, 21: { k: 'estrela' }, 26: { k: 'seta', n: 2 } }
+    calma: { 6: { k: 'estrela' }, 11: { k: 'lama' }, 15: { k: 'bau' }, 21: { k: 'estrela' }, 26: { k: 'seta', n: 2 }, 30: { k: 'portal' }, 34: { k: 'estrela' }, 37: { k: 'lama' } }
   };
   const NOMES_ESP = { estrela: 'Estrela', lama: 'Lama', seta: 'Seta', bau: 'Baú surpresa', pedra: 'Pedra', portal: 'Portal', saida: 'Saída do portal' };
 
@@ -485,7 +486,12 @@
       if (esp.k === 'pedra') { nota(G, r, 'pedra', `${nm} tropeçou numa pedra!`); fx.push({ t: 'log', m: 'Pedra no caminho!' }, { t: 'fall', r }); }
       if (esp.k === 'seta') { nota(G, r, 'seta', `${nm} caiu na seta: ${esp.n > 0 ? 'avança ' + esp.n : 'volta ' + -esp.n}!`); fx.push({ t: 'log', m: `Seta: ${esp.n > 0 ? '+' : ''}${esp.n}!` }, { t: 'move', r, n: esp.n, src: 'trilha' }); }
       if (esp.k === 'lama') { m.st.lama = true; nota(G, r, 'lama', `${nm} atolou na lama: -1 na próxima ação.`); log(G, `${nm} atolou na lama.`); }
-      if (esp.k === 'portal') { nota(G, r, 'portal', `${nm} entrou no portal e saiu na casa ${esp.to}!`); fx.push({ t: 'log', m: 'Portal mágico!' }, { t: 'tele', r, to: esp.to }); }
+      if (esp.k === 'portal') {
+        const v = d6(); ev(G, { k: 'roll', r, v: [v] });
+        const fr = v % 2 === 0, to = fr ? Math.min(FIN - 1, at + 5) : Math.max(0, at - 7);
+        nota(G, r, 'portal', `${nm} entrou no portal e tirou ${v} (${fr ? 'par: 5 casas para frente' : 'ímpar: 7 casas para trás'})!`);
+        fx.push({ t: 'log', m: `Portal mágico: ${v}, ${fr ? '+5' : '-7'}!` }, { t: 'tele', r, to });
+      }
       if (esp.k === 'bau') {
         const v = d6();
         if (v <= 2) { nota(G, r, 'bau', `Baú surpresa de ${nm}: tirou ${v}, era uma armadilha!`); fx.push({ t: 'log', m: `Baú surpresa: ${v}, armadilha!` }, { t: 'fall', r }); }

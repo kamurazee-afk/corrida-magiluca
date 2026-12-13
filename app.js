@@ -143,7 +143,7 @@ function render() {
   $('log').innerHTML = G.log.slice().reverse().slice(0, 40).map(l => `<p class="${esc(l.c)}">${esc(l.m)}</p>`).join('');
 }
 function legendHTML() {
-  return `<span>${ICON.estrela} Estrela: +1 ponto</span><span>${ICON.seta(3)} Seta: avança</span><span>${ICON.seta(-4)} Seta: volta</span><span>${ICON.pedra} Pedra: cai</span><span>${ICON.lama} Lama: -1 na próxima ação</span><span>${ICON.portal} Portal: teletransporta à frente</span><span>${ICON.bau} Baú: rola 1 dado (1-2 cai, 5-6 +1 ponto)</span>`;
+  return `<span>${ICON.estrela} Estrela: +1 ponto</span><span>${ICON.seta(3)} Seta: avança</span><span>${ICON.seta(-4)} Seta: volta</span><span>${ICON.pedra} Pedra: cai</span><span>${ICON.lama} Lama: -1 na próxima ação</span><span>${ICON.portal} Portal: rola 1 dado (par +5, ímpar -7)</span><span>${ICON.bau} Baú: rola 1 dado (1-2 cai, 5-6 +1 ponto)</span>`;
 }
 const ITEM_NOME = { estrela: 'estrela', ouro: '1º lugar', prata: '2º lugar', bau: 'baú', poder: 'poder', coruja: 'previsão' };
 function mesaHTML(p) {

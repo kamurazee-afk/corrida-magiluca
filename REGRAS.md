@@ -12,7 +12,7 @@ Jogo de corrida caótica para **2 a 8 jogadores**. Cada jogador recruta 4 atleta
 ## Cada corrida
 - Todos escolhem em segredo um atleta que ainda não correu e revelam juntos.
 - Na sua vez: role 1 dado e avance (ação principal).
-- A corrida acaba quando o 2º atleta cruza a chegada (casa 31).
+- A corrida acaba quando o 2º atleta cruza a chegada (casa 40).
 - Na 1ª corrida começa o sorteado; depois, quem ficou em último na anterior.
 - Trilhas alternam: Calma, Doida, Calma, Doida.
 
@@ -31,9 +31,9 @@ Jogo de corrida caótica para **2 a 8 jogadores**. Cada jogador recruta 4 atleta
 - **Mover -N:** voltar N casas (nunca antes do Início).
 
 ## Obstáculos
-- **Trilha Calma:** estrelas (6, 21), lama (11), baú (15), seta +2 (26).
-- **Trilha Doida:** estrelas (3, 13, 25), lama (5, 18, 29), setas (7: +3, 16: -4, 22: +2), baús (9, 24), pedras (10, 19, 27), portal (12 → 20).
-- Estrela: +1 ponto. Seta: movimento novo. Pedra: cai. Lama: -1 na próxima ação. Portal: teletransporte. Baú: rola 1 dado (1-2 cai, 3-4 nada, 5-6 +1 ponto).
+- **Trilha Calma:** estrelas (6, 21, 34), lama (11, 37), baú (15), seta +2 (26), portal (30).
+- **Trilha Doida:** estrelas (3, 14, 25, 35), lama (5, 18, 29), setas (7: +3, 16: -4, 22: +2, 33: -3), baús (9, 24, 38), pedras (10, 19, 27, 36), portais (12, 31).
+- Estrela: +1 ponto. Seta: movimento novo. Pedra: cai. Lama: -1 na próxima ação. Portal: rola 1 dado (par: +5 casas, ímpar: -7 casas, é teleporte). Baú: rola 1 dado (1-2 cai, 3-4 nada, 5-6 +1 ponto).
 - Avisos aparecem na tela e os prêmios ficam na linha de cada jogador no placar.
 
 ## Pontuação
