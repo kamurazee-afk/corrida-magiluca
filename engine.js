@@ -44,7 +44,7 @@
     ['pinguim', 'Pinguim Escorregadio', 'Cair é só um jeito de deslizar.', 'Eu nunca caio. Quando eu cairia, deslizo 2 espaços.'],
     ['mamute', 'Mamute Gigante', 'Onde ele pisa, ninguém fica.', 'Quando eu paro num espaço com outros atletas, cada um deles move -1.'],
     ['polvo', 'Polvo Abraçador', 'Oito braços, zero noção de espaço.', 'Quando outro atleta para no meu espaço, ele recebe -2 na próxima ação principal.'],
-    ['fada', 'Fada Madrinha', 'Ajuda quem precisa, e cobra um pouquinho.', 'Antes da minha ação principal, o atleta em último (sem ser eu) move 2, e eu movo 1.'],
+    ['fada', 'Fada Madrinha', 'Ajuda quem precisa, e cobra um pouquinho.', 'Antes da minha ação principal, eu movo 1. Se houver alguém atrás de mim, o último colocado também move 2.'],
     ['cientista', 'Cientista Maluca', 'Vira o dado de cabeça para baixo. Literalmente.', 'Depois de rolar, posso trocar meu dado pelo lado oposto (7 menos o valor).'],
     ['ladrao', 'Ladrão de Sombras', 'Rouba o lugar de quem passa por ele.', 'Uma vez por corrida, quando um atleta me ultrapassa, posso trocar de lugar com ele.'],
     ['tamandua', 'Tamanduá Sabido', 'Sente o cheiro da chegada de longe.', 'Se eu estiver a 6 espaços ou menos da chegada, ganho +2 na ação principal.'],
@@ -95,7 +95,7 @@
         if (i !== hi && !x.done && x.pos === h.pos) {
           const from = x.pos; x.pos = Math.max(0, h.pos - 1);
           ev(G, { k: 'tele', r: i, from, to: x.pos });
-          log(G, `${BY[x.id].nome} não cabe com o Hipopótamo e fica atrás dele.`);
+          log(G, `${BY[x.id].nome} não cabe com o Hipopótamo e fica atrás dele.`); nota(G, hi, 'poder', `${BY[x.id].nome} não cabe com o Hipopótamo e fica atrás dele.`);
         }
       });
     });
@@ -257,7 +257,7 @@
       case 'stop': return stop(G, e);
       case 'fall': return fall(G, e);
       case 'after': return after(G, e);
-      case 'log': log(G, e.m); return;
+      case 'log': log(G, e.m); if (e.p != null && G.rs[e.p]) nota(G, e.p, 'poder', e.m); return;
     }
   }
 
@@ -287,7 +287,7 @@
       }
       case 'ima': {
         const alvo = outros.filter(i => G.rs[i].pos !== m.pos && Math.abs(G.rs[i].pos - m.pos) <= 3);
-        if (alvo.length) { fx.push({ t: 'log', m: `${nomeR(G, r)} atrai quem está por perto!` }); alvo.forEach(i => fx.push({ t: 'move', r: i, n: G.rs[i].pos > m.pos ? -1 : 1, src: r })); }
+        if (alvo.length) { fx.push({ t: 'log', p: r, m: 'Ímã Carente puxa todo mundo que está perto!' }); alvo.forEach(i => fx.push({ t: 'move', r: i, n: G.rs[i].pos > m.pos ? -1 : 1, src: r })); }
         break;
       }
       case 'fantasma': {
@@ -301,11 +301,13 @@
         break;
       }
       case 'fada': {
-        if (outros.length) {
-          const lo = Math.min(...outros.map(i => G.rs[i].pos));
-          const i = outros.find(j => G.rs[j].pos === lo);
-          fx.push({ t: 'log', m: `${nomeR(G, r)} dá uma ajudinha ao último.` }, { t: 'move', r: i, n: 2, src: r }, { t: 'move', r, n: 1, src: r });
+        const atras = outros.filter(i => G.rs[i].pos < m.pos);
+        if (atras.length) {
+          const lo = Math.min(...atras.map(i => G.rs[i].pos));
+          const i = atras.find(j => G.rs[j].pos === lo);
+          fx.push({ t: 'log', p: r, m: `Fada Madrinha ajuda ${BY[G.rs[i].id].nome}, que está em último: +2.` }, { t: 'move', r: i, n: 2, src: r });
         }
+        fx.push({ t: 'log', p: r, m: 'Fada Madrinha voa 1 casa.' }, { t: 'move', r, n: 1, src: r });
         break;
       }
       case 'robo':
@@ -347,19 +349,19 @@
       const cont = nv => ({ t: 'rolled', r, v: nv, st: i + 1 });
       if (h === r) {
         if (me.id === 'cometinha' && v === 6) { front(G, [{ t: 'ask', seat: me.o, text: 'Cometinha: mover 12 e cair no fim?', opts: [{ label: 'Mover 12 e cair', fx: [{ t: 'set', k: 'cometa', v: true }, cont(12)] }, { label: 'Mover 6', fx: [cont(6)] }] }]); return; }
-        if (me.id === 'tartaruga' && v <= 2) { log(G, `Tartaruga Turbo liga o nitro: ${v} vira 5!`); v = 5; continue; }
+        if (me.id === 'tartaruga' && v <= 2) { log(G, `Tartaruga Turbo liga o nitro: ${v} vira 5!`); nota(G, h, 'poder', `Tartaruga Turbo liga o nitro: ${v} vira 5!`); v = 5; continue; }
         if (me.id === 'sorte' && !G.t.rerolled) { front(G, [{ t: 'ask', seat: me.o, text: `Dona Sorte: rerolar o ${v}?`, opts: [{ label: 'Rerolar', fx: [{ t: 'set', k: 'rerolled', v: true }, { t: 'roll', r }] }, { label: `Manter ${v}`, fx: [cont(v)] }] }]); return; }
         if (me.id === 'cientista') { front(G, [{ t: 'ask', seat: me.o, text: `Cientista Maluca: virar o dado ${v} para ${7 - v}?`, opts: [{ label: `Usar ${7 - v}`, fx: [cont(7 - v)] }, { label: `Manter ${v}`, fx: [cont(v)] }] }]); return; }
         if (me.id === 'trovao' && v === 3) {
           const alvo = onTrack(G).filter(j => j !== r && Math.abs(G.rs[j].pos - me.pos) <= 2);
-          front(G, [{ t: 'log', m: 'Trovão rolou 3: o céu desaba!' }].concat(alvo.map(j => ({ t: 'fall', r: j })), [cont(v)])); return;
+          front(G, [{ t: 'log', p: r, m: 'Trovão rolou 3: quem está perto cai!' }].concat(alvo.map(j => ({ t: 'fall', r: j })), [cont(v)])); return;
         }
         if (me.id === 'caracol' && v <= 3) { front(G, [{ t: 'shell', r }, cont(v)]); return; }
         if (me.id === 'pipoqueiro' && v === 3) { G.t.pop = true; continue; }
       } else {
         if (me.done) continue;
-        if (me.id === 'sapo' && v === 6) { front(G, [{ t: 'log', m: 'Rei Sapo coaxa de inveja.' }, { t: 'move', r: h, n: 1, src: h }, cont(v)]); return; }
-        if (me.id === 'duende' && !me.st.used && v >= 5) { front(G, [{ t: 'ask', seat: me.o, text: `Duende Trapaceiro: transformar o ${v} de ${nomeR(G, r)} em 1? (uma vez por corrida)`, opts: [{ label: 'Trocar para 1', fx: [{ t: 'used', r: h }, { t: 'log', m: 'O Duende trocou o dado!' }, cont(1)] }, { label: 'Deixar', fx: [cont(v)] }] }]); return; }
+        if (me.id === 'sapo' && v === 6) { front(G, [{ t: 'log', p: h, m: 'Rei Sapo coaxa de inveja do 6 e anda 1.' }, { t: 'move', r: h, n: 1, src: h }, cont(v)]); return; }
+        if (me.id === 'duende' && !me.st.used && v >= 5) { front(G, [{ t: 'ask', seat: me.o, text: `Duende Trapaceiro: transformar o ${v} de ${nomeR(G, r)} em 1? (uma vez por corrida)`, opts: [{ label: 'Trocar para 1', fx: [{ t: 'used', r: h }, { t: 'log', p: h, m: 'O Duende trocou o dado para 1!' }, cont(1)] }, { label: 'Deixar', fx: [cont(v)] }] }]); return; }
       }
     }
     G.lastRoll = v;
@@ -381,18 +383,18 @@
     if (m.id === 'tamandua' && FIN - m.pos <= 6) { n += 2; notas.push('+2 Tamanduá'); }
     if (G.t.shellBonus) { n += G.t.shellBonus; notas.push(`+${G.t.shellBonus} conchas`); }
     n = Math.max(0, n);
-    if (notas.length) log(G, `Movimento: ${e.v} (${notas.join(', ')}) = ${n}.`);
+    if (notas.length) { log(G, `Movimento: ${e.v} (${notas.join(', ')}) = ${n}.`); nota(G, r, 'poder', `${BY[m.id].nome}: dado ${e.v} (${notas.join(', ')}) = anda ${n}.`); }
     front(G, [{ t: 'move', r, n, main: true }, { t: 'after', r }]);
   }
 
   function move(G, e) {
     const r = e.r, m = G.rs[r];
     if (m.done || !e.n) return;
-    if (e.n < 0 && m.id === 'capivara' && e.src != null && e.src !== 'trilha' && e.src !== r) { log(G, 'Capivara Zen nem se mexe.'); return; }
+    if (e.n < 0 && m.id === 'capivara' && e.src != null && e.src !== 'trilha' && e.src !== r) { log(G, 'Capivara Zen nem se mexe.'); nota(G, r, 'poder', 'Capivara Zen não sai do lugar.'); return; }
     const start = m.pos;
     let end = Math.max(0, start + e.n);
     const H = G.rs.find((x, i) => i !== r && x.id === 'hipopotamo' && !x.done && x.pos !== 0);
-    if (H && end === H.pos && end < FIN) { end = Math.max(0, end - 1); log(G, `${BY[m.id].nome} não cabe com o Hipopótamo!`); }
+    if (H && end === H.pos && end < FIN) { end = Math.max(0, end - 1); log(G, `${BY[m.id].nome} não cabe com o Hipopótamo!`); nota(G, G.rs.indexOf(H), 'poder', `${BY[m.id].nome} não cabe com o Hipopótamo e para atrás dele.`); }
     if (end === start) return;
     const outros = onTrack(G).filter(i => i !== r);
     const passed = e.n > 0 ? outros.filter(i => G.rs[i].pos > start && (end >= FIN || G.rs[i].pos < end)) : [];
@@ -407,12 +409,12 @@
     }
     const fx = [];
     if (passed.length) {
-      if (m.id === 'martelo') passed.forEach(i => fx.push({ t: 'log', m: `Martelinho dá uma marretada em ${BY[G.rs[i].id].nome}.` }, { t: 'move', r: i, n: -1, src: r }));
+      if (m.id === 'martelo') passed.forEach(i => fx.push({ t: 'log', p: r, m: `Martelinho dá uma marretada em ${BY[G.rs[i].id].nome}: -1.` }, { t: 'move', r: i, n: -1, src: r }));
       if (m.id === 'saltimbanco' && e.main) G.t.salt = Math.min(3, G.t.salt + passed.length);
       if (m.id === 'estrela' && e.main && passed.length >= 3) fx.push({ t: 'bronze', r, why: '(Estrela-do-Mar ultrapassou 3+)' });
       passed.forEach(i => {
         const p = G.rs[i];
-        if (p.id === 'melado') fx.push({ t: 'log', m: `${BY[m.id].nome} grudou no melado.` }, { t: 'move', r, n: -1, src: i });
+        if (p.id === 'melado') fx.push({ t: 'log', p: i, m: `${BY[m.id].nome} grudou no melado: -1.` }, { t: 'move', r, n: -1, src: i });
         if (p.id === 'ladrao' && !p.st.used && !m.done) fx.push({ t: 'ask', seat: p.o, text: `Ladrão de Sombras: trocar de lugar com ${nomeR(G, r)}? (uma vez por corrida)`, opts: [{ label: 'Roubar o lugar', fx: [{ t: 'used', r: i }, { t: 'swap', a: i, b: r }] }, { label: 'Deixar passar', fx: [] }] });
       });
     }
@@ -426,7 +428,7 @@
     [a.pos, b.pos] = [b.pos, a.pos];
     ev(G, { k: 'swap', a: e.a, b: e.b, pa: a.pos, pb: b.pos });
     hipo(G);
-    log(G, `${nomeR(G, e.a)} e ${nomeR(G, e.b)} trocam de lugar!`);
+    log(G, `${nomeR(G, e.a)} e ${nomeR(G, e.b)} trocam de lugar!`); nota(G, e.a, 'poder', `${BY[a.id].nome} e ${BY[b.id].nome} trocam de lugar!`);
     front(G, [{ t: 'stop', r: e.a, at: a.pos }, { t: 'stop', r: e.b, at: b.pos }]);
   }
 
@@ -452,10 +454,10 @@
       }
     }
     if (at !== 0 && outros.length) {
-      if (m.id === 'bruxa') { fx.push({ t: 'log', m: 'Bruxa do Brejo lança um tropeço!' }); outros.forEach(i => fx.push({ t: 'fall', r: i })); }
-      if (m.id === 'mamute') { fx.push({ t: 'log', m: 'O Mamute pisou forte!' }); outros.forEach(i => fx.push({ t: 'move', r: i, n: -1, src: r })); }
-      if (m.id === 'dragao' && outros.length === 1) fx.push({ t: 'log', m: 'Dragãozinho dá uma mordida!' }, { t: 'move', r: outros[0], n: -5, src: r });
-      outros.forEach(i => { if (G.rs[i].id === 'polvo' && m.id !== 'polvo') { m.st.grud = true; fx.push({ t: 'log', m: `Polvo abraça ${BY[m.id].nome}: -2 na próxima ação.` }); } });
+      if (m.id === 'bruxa') { fx.push({ t: 'log', p: r, m: 'Bruxa do Brejo faz todo mundo da casa cair!' }); outros.forEach(i => fx.push({ t: 'fall', r: i })); }
+      if (m.id === 'mamute') { fx.push({ t: 'log', p: r, m: 'O Mamute pisou forte: quem estava na casa volta 1.' }); outros.forEach(i => fx.push({ t: 'move', r: i, n: -1, src: r })); }
+      if (m.id === 'dragao' && outros.length === 1) fx.push({ t: 'log', p: r, m: 'Dragãozinho dá uma mordida: -5!' }, { t: 'move', r: outros[0], n: -5, src: r });
+      outros.forEach(i => { if (G.rs[i].id === 'polvo' && m.id !== 'polvo') { m.st.grud = true; fx.push({ t: 'log', p: i, m: `Polvo abraça ${BY[m.id].nome}: -2 na próxima ação.` }); } });
     }
     // pedra e seta por último: poderes primeiro
     const trilhaFx = fx.filter(f => f.t === 'move' && f.src === 'trilha' || f.t === 'tele' || f.t === 'fall' && f.r === r);
@@ -465,22 +467,22 @@
   function fall(G, e) {
     const r = e.r, m = G.rs[r];
     if (m.done) return;
-    if (m.id === 'pinguim') { log(G, 'Pinguim Escorregadio desliza em vez de cair!'); front(G, [{ t: 'move', r, n: 2, src: r }]); return; }
+    if (m.id === 'pinguim') { log(G, 'Pinguim Escorregadio desliza em vez de cair!'); nota(G, r, 'poder', 'Pinguim desliza 2 em vez de cair!'); front(G, [{ t: 'move', r, n: 2, src: r }]); return; }
     if (m.fallen) return;
     m.fallen = true; ev(G, { k: 'fall', r }); nota(G, r, 'queda', `${BY[m.id].nome} caiu e perde a próxima ação.`);
     log(G, `${nomeR(G, r)} caiu!`, 'fall');
     const fx = [];
-    onTrack(G).forEach(i => { if (i !== r && G.rs[i].id === 'pirilampo') fx.push({ t: 'log', m: 'Pirilampo brilha de alegria.' }, { t: 'move', r: i, n: 2, src: i }); });
+    onTrack(G).forEach(i => { if (i !== r && G.rs[i].id === 'pirilampo') fx.push({ t: 'log', p: i, m: 'Pirilampo brilha com a queda e anda 2.' }, { t: 'move', r: i, n: 2, src: i }); });
     front(G, fx);
   }
 
   function after(G, e) {
     const r = e.r, m = G.rs[r], fx = [];
     if (m.done) return;
-    if (G.t.salt) fx.push({ t: 'log', m: `Saltimbanco ganha impulso (+${G.t.salt}).` }, { t: 'move', r, n: G.t.salt, src: r });
-    if (G.t.pop) { const v = d6(); ev(G, { k: 'roll', r, v: [v] }); fx.push({ t: 'log', m: `Pipoqueiro estourou e rolou ${v}!` }, { t: 'move', r, n: v, src: r }); }
-    if (m.id === 'bailarina' && onTrack(G).every(i => i === r || G.rs[i].pos !== m.pos)) fx.push({ t: 'log', m: 'Bailarina dá uma pirueta.' }, { t: 'move', r, n: 1, src: r });
-    if (G.t.cometa) fx.push({ t: 'log', m: 'Cometinha se estabaca no fim!' }, { t: 'fall', r });
+    if (G.t.salt) fx.push({ t: 'log', p: r, m: `Saltimbanco ganha impulso: +${G.t.salt}.` }, { t: 'move', r, n: G.t.salt, src: r });
+    if (G.t.pop) { const v = d6(); ev(G, { k: 'roll', r, v: [v] }); fx.push({ t: 'log', p: r, m: `Pipoqueiro estourou e rola de novo: ${v}!` }, { t: 'move', r, n: v, src: r }); }
+    if (m.id === 'bailarina' && onTrack(G).every(i => i === r || G.rs[i].pos !== m.pos)) fx.push({ t: 'log', p: r, m: 'Bailarina dá uma pirueta: +1.' }, { t: 'move', r, n: 1, src: r });
+    if (G.t.cometa) fx.push({ t: 'log', p: r, m: 'Cometinha se estabaca no fim!' }, { t: 'fall', r });
     front(G, fx);
   }
 

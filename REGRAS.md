@@ -71,7 +71,7 @@ Mais 1 ponto por estrela ou poder que dê pontos. Empate: comemorem juntos.
 - **Pinguim Escorregadio** — Eu nunca caio. Quando eu cairia, deslizo 2 espaços.
 - **Mamute Gigante** — Quando eu paro num espaço com outros atletas, cada um deles move -1.
 - **Polvo Abraçador** — Quando outro atleta para no meu espaço, ele recebe -2 na próxima ação principal.
-- **Fada Madrinha** — Antes da minha ação principal, o atleta em último (sem ser eu) move 2, e eu movo 1.
+- **Fada Madrinha** — Antes da minha ação principal, eu movo 1. Se houver alguém atrás de mim, o último colocado também move 2.
 - **Cientista Maluca** — Depois de rolar, posso trocar meu dado pelo lado oposto (7 menos o valor).
 - **Ladrão de Sombras** — Uma vez por corrida, quando um atleta me ultrapassa, posso trocar de lugar com ele.
 - **Tamanduá Sabido** — Se eu estiver a 6 espaços ou menos da chegada, ganho +2 na ação principal.
